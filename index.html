@@ -1673,4 +1673,161 @@
                 let actionsHtml = '';
                 if (p.live) {
                     actionsHtml +=
-                        `<a class="project-link" href="${p.live}" target="_blank" rel="noopener noreferre
+                        `<a class="project-link" href="${p.live}" target="_blank" rel="noopener noreferrer">View Live →</a>`;
+                }
+                if (p.code) {
+                    actionsHtml +=
+                        `<a class="project-code" href="${p.code}" target="_blank" rel="noopener noreferrer">View Code →</a>`;
+                }
+
+                let noteHtml = '';
+                if (p.note) {
+                    noteHtml = `<div class="project-note">${p.note}</div>`;
+                }
+
+                const techHtml = p.tech.map(t =>
+                    `<span class="tech">${getTechIcon(t)} ${t}</span>`
+                ).join('');
+
+                card.innerHTML = `
+                        <div class="project-number">PROJECT ${p.number}</div>
+                        <div class="project-title">${p.title}</div>
+                        <div class="project-description">${p.short}</div>
+                        <div class="tech-list">${techHtml}</div>
+                        <div class="project-actions">
+                            <div class="action-group">${actionsHtml}</div>
+                        </div>
+                        ${noteHtml}
+                    `;
+                container.appendChild(card);
+            });
+        }
+
+       
+        function openModal(section) {
+            const layer = document.getElementById('modal-layer');
+            const contents = document.querySelectorAll('.modal-content');
+            contents.forEach(function(content) {
+                content.style.display = 'none';
+            });
+            const selected = document.getElementById('modal-' + section);
+            if (!selected) return;
+            selected.style.display = 'block';
+            layer.classList.add('active');
+            closeContact();
+            if (section === 'projects') {
+                renderProjects();
+            }
+        }
+
+        function closeModal() {
+            const layer = document.getElementById('modal-layer');
+            if (layer) layer.classList.remove('active');
+        }
+
+        document.getElementById('modal-layer').addEventListener('click', function(event) {
+            if (event.target === this) closeModal();
+        });
+
+       
+        function toggleContact(event) {
+            event.stopPropagation();
+            const popover = document.getElementById('contact-popover');
+            popover.classList.toggle('active');
+        }
+
+        function closeContact() {
+            const popover = document.getElementById('contact-popover');
+            popover.classList.remove('active');
+        }
+
+        document.getElementById('contact-popover').addEventListener('click', function(event) {
+            event.stopPropagation();
+        });
+        document.addEventListener('click', function() {
+            closeContact();
+        });
+
+    
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+                closeContact();
+            }
+        });
+
+       
+        function setTheme(theme) {
+            const label = document.getElementById('theme-label');
+            if (theme === 'night') {
+                document.body.classList.add('night');
+                if (label) label.textContent = 'Night';
+            } else {
+                document.body.classList.remove('night');
+                if (label) label.textContent = 'Day';
+            }
+            if (window._setTheme3D) window._setTheme3D(theme);
+        }
+        window._setTheme3D = function(theme) {};
+        setTheme('day');
+
+      
+        const music = document.getElementById('background-music');
+        const musicButton = document.getElementById('music-button');
+        const musicLabel = document.getElementById('music-label');
+
+        if (music) music.volume = 0.18;
+
+        function setMusicPlayingUI() {
+            if (musicButton) musicButton.textContent = '❚❚';
+            if (musicLabel) musicLabel.textContent = 'Playing';
+        }
+
+        function setMusicStoppedUI() {
+            if (musicButton) musicButton.textContent = '▶';
+            if (musicLabel) musicLabel.textContent = 'Music';
+        }
+
+        window.addEventListener('load', function() {
+            if (!music) return;
+            music.play()
+                .then(function() { setMusicPlayingUI(); })
+                .catch(function() {
+                    const startMusic = function() {
+                        music.play()
+                            .then(function() { setMusicPlayingUI(); })
+                            .catch(function() {});
+                    };
+                    document.addEventListener('click', startMusic, { once: true });
+                    document.addEventListener('keydown', startMusic, { once: true });
+                    document.addEventListener('touchstart', startMusic, { once: true });
+                });
+        });
+
+        function toggleMusic() {
+            if (!music) return;
+            if (music.paused) {
+                music.play()
+                    .then(function() { setMusicPlayingUI(); })
+                    .catch(function(error) { console.log(error); });
+            } else {
+                music.pause();
+                setMusicStoppedUI();
+            }
+        }
+
+        if (music) {
+            music.addEventListener('ended', function() {
+                setMusicStoppedUI();
+            });
+        }
+
+      
+        document.addEventListener('DOMContentLoaded', function() {
+            renderProjects();
+        });
+    </script>
+
+</body>
+
+</html>
