@@ -6,937 +6,257 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Omanshu Bhatt — AI/ML & Full-Stack Developer</title>
     <link rel="preload" href="./3D.glb" as="fetch" crossorigin="anonymous" />
-
-    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
     <style>
-       
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            margin: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; width: 100%; height: 100%; overflow: hidden;
             font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-            background: #ffffff;
-            color: #111111;
+            background: #ffffff; color: #111111;
         }
+        #app { position: relative; width: 100%; height: 100%; overflow: hidden; background: #ffffff; transition: background 0.5s ease, color 0.5s ease; }
+        #canvas-container { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+        #canvas-container canvas { display: block; width: 100%; height: 100%; }
 
-        
-        #app {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #ffffff;
-            transition: background 0.5s ease, color 0.5s ease;
-        }
-
-       
-        #canvas-container {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-        #canvas-container canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
-      
         #loading-screen {
-            position: fixed;
-            inset: 0;
-            z-index: 200;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            background: #ffffff;
-            color: #111111;
-            transition: opacity 0.5s ease, visibility 0.5s ease;
+            position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
+            flex-direction: column; background: #ffffff; color: #111111; transition: opacity 0.5s ease, visibility 0.5s ease;
         }
-        #loading-screen.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .loading-title {
-            margin-bottom: 12px;
-            font-size: 18px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-        .loading-subtitle {
-            margin-bottom: 22px;
-            font-size: 12px;
-            color: #777777;
-        }
-        .loading-bar {
-            width: min(260px, 65vw);
-            height: 3px;
-            overflow: hidden;
-            border-radius: 999px;
-            background: #e8e8e8;
-        }
-        #loading-progress {
-            width: 0%;
-            height: 100%;
-            border-radius: 999px;
-            background: #111111;
-            transition: width 0.2s ease;
-        }
-        #loading-percent {
-            margin-top: 10px;
-            font-size: 11px;
-            color: #888888;
-            font-variant-numeric: tabular-nums;
-        }
+        #loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loading-title { margin-bottom: 12px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+        .loading-subtitle { margin-bottom: 22px; font-size: 12px; color: #777777; }
+        .loading-bar { width: min(260px, 65vw); height: 3px; overflow: hidden; border-radius: 999px; background: #e8e8e8; }
+        #loading-progress { width: 0%; height: 100%; border-radius: 999px; background: #111111; transition: width 0.2s ease; }
+        #loading-percent { margin-top: 10px; font-size: 11px; color: #888888; font-variant-numeric: tabular-nums; }
 
-    
         #top-bar {
-            position: absolute;
-            top: 18px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(900px, calc(100% - 40px));
-            min-height: 58px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 8px 10px;
-            background: rgba(255, 255, 255, 0.88);
-            border: 1px solid rgba(0, 0, 0, 0.25);
-            border-radius: 18px;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            z-index: 20;
-            transition: background 0.4s ease, border-color 0.4s ease;
+            position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+            width: min(900px, calc(100% - 40px)); min-height: 58px; display: flex; align-items: center; justify-content: center;
+            gap: 8px; padding: 8px 10px; background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(0, 0, 0, 0.25);
+            border-radius: 18px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); z-index: 20; transition: background 0.4s ease, border-color 0.4s ease;
         }
         #top-bar button {
-            border: none;
-            background: transparent;
-            color: #222;
-            padding: 11px 22px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+            border: none; background: transparent; color: #222; padding: 11px 22px; border-radius: 12px;
+            font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
         }
-        #top-bar button:hover {
-            background: rgba(0, 0, 0, 0.07);
-            transform: translateY(-1px);
-        }
+        #top-bar button:hover { background: rgba(0, 0, 0, 0.07); transform: translateY(-1px); }
 
-      
-        #platform-wrap {
-            position: absolute;
-            top: 88px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 25;
-        }
+        #platform-wrap { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); z-index: 25; }
         #platform-bar {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 6px 8px;
-            border-radius: 15px;
-            background: rgba(255, 255, 255, 0.86);
-            border: 1px solid rgba(0, 0, 0, 0.25);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px;
+            border-radius: 15px; background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
             transition: background 0.4s ease, border-color 0.4s ease;
         }
-        .platform-link,
-        .platform-button {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            border-radius: 10px;
-            background: transparent;
-            color: #222;
-            text-decoration: none;
-            cursor: pointer;
+        .platform-link, .platform-button {
+            width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: none;
+            border-radius: 10px; background: transparent; color: #222; text-decoration: none; cursor: pointer;
             transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
         }
-        .platform-link:hover,
-        .platform-button:hover {
-            background: rgba(0, 0, 0, 0.07);
-            transform: translateY(-2px);
-        }
-        .platform-link svg,
-        .platform-button svg {
-            width: 20px;
-            height: 20px;
-            fill: currentColor;
-        }
+        .platform-link:hover, .platform-button:hover { background: rgba(0, 0, 0, 0.07); transform: translateY(-2px); }
+        .platform-link svg, .platform-button svg { width: 20px; height: 20px; fill: currentColor; }
 
-              
         #contact-popover {
-            position: absolute;
-            top: calc(100% + 10px);
-            right: 0;
-            width: 270px;
-            padding: 14px;
-            background: rgba(255, 255, 255, 0.96);
-            border: 1px solid rgba(0, 0, 0, 0.10);
-            border-radius: 15px;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-6px);
+            position: absolute; top: calc(100% + 10px); right: 0; width: 270px; padding: 14px;
+            background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(0, 0, 0, 0.10); border-radius: 15px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            opacity: 0; visibility: hidden; transform: translateY(-6px);
             transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
         }
-        #contact-popover.active {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-        .contact-title {
-            margin-bottom: 10px;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: #777;
-        }
-        .contact-item {
-            display: block;
-            padding: 10px 11px;
-            border-radius: 10px;
-            color: #222;
-            text-decoration: none;
-            font-size: 13px;
-            transition: background 0.2s ease;
-        }
-        .contact-item:hover {
-            background: #f1f1f1;
-        }
-        .contact-item strong {
-            display: block;
-            margin-bottom: 3px;
-            font-size: 11px;
-            color: #888;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
+        #contact-popover.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        .contact-title { margin-bottom: 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #777; }
+        .contact-item { display: block; padding: 10px 11px; border-radius: 10px; color: #222; text-decoration: none; font-size: 13px; transition: background 0.2s ease; }
+        .contact-item:hover { background: #f1f1f1; }
+        .contact-item strong { display: block; margin-bottom: 3px; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
 
-     
-        :root {
-            --axis-control-top: 82%;
-        }
+        :root { --axis-control-top: 82%; }
         #axis-control-wrap {
-            position: absolute;
-            top: var(--axis-control-top);
-            right: 28px;
-            transform: translateY(-50%);
-            z-index: 15;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 5px;
-            background: transparent;
-            border: none;
-            box-shadow: none;
+            position: absolute; top: var(--axis-control-top); right: 28px; transform: translateY(-50%); z-index: 15;
+            display: flex; align-items: center; justify-content: center; padding: 5px; background: transparent; border: none; box-shadow: none;
         }
-        #axis-control {
-            display: grid;
-            grid-template-columns: 30px 30px 30px;
-            grid-template-rows: 30px 30px;
-            gap: 3px;
-            align-items: center;
-            justify-items: center;
-        }
+        #axis-control { display: grid; grid-template-columns: 30px 30px 30px; grid-template-rows: 30px 30px; gap: 3px; align-items: center; justify-items: center; }
         .axis-button {
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid currentColor;
-            border-radius: 8px;
-            background: transparent;
-            color: #111111;
-            font-family: Arial, sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            line-height: 1;
-            cursor: pointer;
-            user-select: none;
-            transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+            width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 1px solid currentColor;
+            border-radius: 8px; background: transparent; color: #111111; font-family: Arial, sans-serif; font-size: 11px;
+            font-weight: 700; line-height: 1; cursor: pointer; user-select: none; transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
         }
-        .axis-button:hover {
-            background: #111111;
-            color: #ffffff;
-            transform: scale(1.05);
-        }
-        .axis-button:active {
-            transform: scale(0.94);
-        }
+        .axis-button:hover { background: #111111; color: #ffffff; transform: scale(1.05); }
+        .axis-button:active { transform: scale(0.94); }
         .axis-reset {
-            width: 26px;
-            height: 26px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            border-radius: 50%;
-            background: #111111;
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.2s ease;
+            width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%;
+            background: #111111; color: #ffffff; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 0.2s ease;
         }
-        .axis-reset:hover {
-            transform: scale(1.08);
-        }
-        .axis-reset:active {
-            transform: scale(0.92);
-        }
-        .axis-x-negative {
-            grid-column: 1;
-            grid-row: 2;
-        }
-        .axis-reset {
-            grid-column: 2;
-            grid-row: 2;
-        }
-        .axis-x-positive {
-            grid-column: 3;
-            grid-row: 2;
-        }
-        .axis-y-positive {
-            grid-column: 2;
-            grid-row: 1;
-        }
+        .axis-reset:hover { transform: scale(1.08); }
+        .axis-reset:active { transform: scale(0.92); }
+        .axis-x-negative { grid-column: 1; grid-row: 2; }
+        .axis-reset { grid-column: 2; grid-row: 2; }
+        .axis-x-positive { grid-column: 3; grid-row: 2; }
+        .axis-y-positive { grid-column: 2; grid-row: 1; }
 
-       
-        #theme-toggle {
-            position: absolute;
-            right: 24px;
-            bottom: 24px;
-            z-index: 30;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 7px 10px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid rgba(0, 0, 0, 0.12);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.10);
+        #theme-toggle, #music-toggle {
+            position: absolute; bottom: 24px; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+            border-radius: 999px; background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(0, 0, 0, 0.12);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 8px 25px rgba(0, 0, 0, 0.10);
         }
-        #theme-toggle button {
-            border: none;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: transparent;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background 0.25s ease, transform 0.25s ease;
+        #theme-toggle { right: 24px; }
+        #music-toggle { left: 24px; }
+        #theme-toggle button, #music-button {
+            border: none; width: 36px; height: 36px; border-radius: 50%; background: transparent; cursor: pointer;
+            font-size: 16px; transition: background 0.25s ease, transform 0.25s ease;
         }
-        #theme-toggle button:hover {
-            background: rgba(0, 0, 0, 0.08);
-            transform: scale(1.05);
-        }
-        #theme-label {
-            font-size: 12px;
-            font-weight: 600;
-            padding-right: 4px;
-        }
+        #theme-toggle button:hover, #music-button:hover { background: rgba(0, 0, 0, 0.08); transform: scale(1.05); }
+        #theme-label, #music-label { font-size: 12px; font-weight: 600; padding-right: 4px; }
 
-      
-        #music-toggle {
-            position: absolute;
-            left: 24px;
-            bottom: 24px;
-            z-index: 30;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 7px 10px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid rgba(0, 0, 0, 0.12);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.10);
+        #modal-layer, #detail-layer {
+            position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 25px;
+            background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
         }
-        #music-button {
-            border: none;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: transparent;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background 0.25s ease, transform 0.25s ease;
-        }
-        #music-button:hover {
-            background: rgba(0, 0, 0, 0.08);
-            transform: scale(1.05);
-        }
-        #music-label {
-            font-size: 12px;
-            font-weight: 600;
-            padding-right: 4px;
-        }
-
-      
-        #modal-layer {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 25px;
-            background: rgba(0, 0, 0, 0.28);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-        }
-        #modal-layer.active {
-            display: flex;
-        }
+        #modal-layer { z-index: 100; }
+        #detail-layer { z-index: 150; background: rgba(0, 0, 0, 0.4); }
+        #modal-layer.active, #detail-layer.active { display: flex; }
         .modal {
-            position: relative;
-            width: min(850px, 94vw);
-            max-height: 86vh;
-            overflow-y: auto;
-            background: rgba(255, 255, 255, 0.97);
-            color: #111;
-            border-radius: 24px;
-            border: 1px solid rgba(0, 0, 0, 0.10);
-            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.25);
-            padding: 34px;
-            animation: modalIn 0.3s ease;
+            position: relative; width: min(850px, 94vw); max-height: 86vh; overflow-y: auto; background: rgba(255, 255, 255, 0.97);
+            color: #111; border-radius: 24px; border: 1px solid rgba(0, 0, 0, 0.10); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.25);
+            padding: 34px; animation: modalIn 0.3s ease; overscroll-behavior: contain;
         }
-        @keyframes modalIn {
-            from {
-                opacity: 0;
-                transform: translateY(18px) scale(0.97);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
+        @keyframes modalIn { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
         .modal-close {
-            position: absolute;
-            top: 18px;
-            right: 18px;
-            width: 38px;
-            height: 38px;
-            border: none;
-            border-radius: 50%;
-            background: #eeeeee;
-            cursor: pointer;
-            font-size: 20px;
+            position: absolute; top: 18px; right: 18px; width: 38px; height: 38px; border: none; border-radius: 50%;
+            background: #eeeeee; color: #111; cursor: pointer; font-size: 20px; line-height: 1; z-index: 2;
         }
-        .modal-kicker {
-            margin-bottom: 8px;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.14em;
-            color: #777;
-        }
-        .modal h2 {
-            margin: 0 0 20px;
-            font-size: clamp(28px, 5vw, 46px);
-            line-height: 1.05;
-        }
-        .modal p {
-            color: #555;
-            line-height: 1.75;
-            font-size: 15px;
-        }
+        .modal-kicker { margin-bottom: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; color: #777; }
+        .modal h2 { margin: 0 0 20px; font-size: clamp(28px, 5vw, 46px); line-height: 1.05; padding-right: 40px; }
+        .modal p { color: #555; line-height: 1.75; font-size: 15px; }
 
-    
-        .about-layout {
-            display: grid;
-            grid-template-columns: 180px 1fr;
-            gap: 30px;
-            align-items: start;
-        }
-        .about-photo {
-            width: 180px;
-            height: 220px;
-            object-fit: cover;
-            border-radius: 18px;
-            background: #eeeeee;
-            border: 1px solid rgba(0, 0, 0, 0.08);
-        }
-        .about-name {
-            margin-bottom: 5px;
-            font-size: 20px;
-            font-weight: 700;
-        }
-        .about-role {
-            margin-bottom: 18px;
-            color: #777;
-            font-size: 14px;
-        }
+        .about-layout { display: grid; grid-template-columns: 180px 1fr; gap: 30px; align-items: start; }
+        .about-photo { width: 180px; height: 220px; object-fit: cover; border-radius: 18px; background: #eeeeee; border: 1px solid rgba(0, 0, 0, 0.08); }
+        .about-name { margin-bottom: 5px; font-size: 20px; font-weight: 700; }
+        .about-role { margin-bottom: 18px; color: #777; font-size: 14px; }
 
-       
-        .skill-group {
-            margin-bottom: 24px;
-        }
-        .skill-group-title {
-            margin-bottom: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #777;
-        }
-        .skill-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .skill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 14px;
-            background: #f1f1f1;
-            border-radius: 999px;
-            font-size: 13px;
-            color: #333;
-        }
-        .skill i {
-            font-size: 15px;
-            width: 1.1em;
-            text-align: center;
-            color: #444;
-        }
+        .skill-group { margin-bottom: 24px; }
+        .skill-group-title { margin-bottom: 10px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #777; }
+        .skill-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .skill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: #f1f1f1; border-radius: 999px; font-size: 13px; color: #333; }
+        .skill i { font-size: 15px; width: 1.1em; text-align: center; color: #444; }
 
-      
-        .project-list {
-            display: grid;
-            gap: 14px;
-        }
+        .project-list { display: grid; gap: 14px; }
         .project-card {
-            padding: 22px;
-            border-radius: 18px;
-            background: #f6f6f6;
-            border: 1px solid rgba(0, 0, 0, 0.07);
-            transition: background 0.3s ease, border-color 0.3s ease;
+            padding: 22px; border-radius: 18px; background: #f6f6f6; border: 1px solid rgba(0, 0, 0, 0.07); cursor: pointer;
+            transition: background 0.3s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
-        .project-number {
-            margin-bottom: 8px;
-            font-size: 11px;
-            color: #888;
-            letter-spacing: 0.1em;
+        .project-card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08); border-color: rgba(0, 0, 0, 0.18); }
+        .project-card:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+        .project-number { margin-bottom: 8px; font-size: 11px; color: #888; letter-spacing: 0.1em; }
+        .project-title { margin-bottom: 10px; font-size: 20px; font-weight: 700; }
+        .project-description { margin-bottom: 14px; font-size: 14px; line-height: 1.65; color: #666; }
+        .tech-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+        .tech { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; background: #e8e8e8; font-size: 11px; }
+        .tech i { font-size: 12px; width: 1em; text-align: center; color: #555; }
+        .project-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .project-actions .action-group { display: flex; flex-wrap: wrap; gap: 10px; }
+        .project-more { font-size: 12px; font-weight: 600; color: #777; }
+        .project-link, .project-code {
+            display: inline-block; padding: 9px 16px; border-radius: 10px; font-size: 12px; font-weight: 600; text-decoration: none;
+            border: none; cursor: pointer; background: #111; color: white; transition: transform 0.2s ease, opacity 0.2s ease;
         }
-        .project-title {
-            margin-bottom: 10px;
-            font-size: 20px;
-            font-weight: 700;
-        }
-        .project-description {
-            margin-bottom: 14px;
-            font-size: 14px;
-            line-height: 1.65;
-            color: #666;
-        }
-        .tech-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 16px;
-        }
-        .tech {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 5px 11px;
-            border-radius: 999px;
-            background: #e8e8e8;
-            font-size: 11px;
-        }
-        .tech i {
-            font-size: 12px;
-            width: 1em;
-            text-align: center;
-            color: #555;
-        }
-        .project-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .project-actions .action-group {
-            display: flex;
-            gap: 10px;
-        }
-        .project-link,
-        .project-code,
-        .project-status {
-            display: inline-block;
-            padding: 9px 16px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 600;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease, color 0.2s ease;
-        }
-        .project-link {
-            background: #111;
-            color: white;
-        }
-        .project-link:hover {
-            transform: translateY(-1px);
-            opacity: 0.88;
-        }
-        .project-code {
-            background: #111;
-            color: white;
-        }
-        .project-code:hover {
-            transform: translateY(-1px);
-            opacity: 0.88;
-        }
-        .project-status {
-            background: #e8e8e8;
-            color: #555;
-            cursor: default;
-        }
-        .project-note {
-            margin-top: 10px;
-            font-size: 12px;
-            color: #888;
-            font-style: italic;
-            border-top: 1px solid rgba(0, 0, 0, 0.06);
-            padding-top: 10px;
-        }
+        .project-link:hover, .project-code:hover { transform: translateY(-1px); opacity: 0.88; }
+        .project-note { margin-top: 10px; font-size: 12px; color: #888; font-style: italic; border-top: 1px solid rgba(0, 0, 0, 0.06); padding-top: 10px; }
 
-       
-        .certificate-list {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
-        .certificate {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 17px;
-            border-radius: 15px;
-            background: #f6f6f6;
-            border: 1px solid rgba(0, 0, 0, 0.07);
-        }
-        .certificate-icon {
-            font-size: 26px;
-            width: 40px;
-            text-align: center;
-            flex-shrink: 0;
-            color: #555;
-        }
-        .certificate-info strong {
-            display: block;
-            margin-bottom: 4px;
-            font-size: 14px;
-        }
-        .certificate-info span {
-            color: #777;
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .certificate-info span i {
-            font-size: 13px;
-            color: #888;
-        }
+        .detail-section { margin-top: 24px; }
+        .detail-section h3 { margin: 0 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #777; }
+        .detail-section p { margin: 0; }
+        .detail-footer { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(0, 0, 0, 0.08); }
+        .detail-footer .project-actions { justify-content: flex-start; margin-top: 4px; }
 
-      
-        body.night,
-        body.night #app {
-            background: #000000;
-        }
-        body.night #loading-screen {
-            background: #000000;
-            color: #ffffff;
-        }
-        body.night .loading-subtitle {
-            color: #888888;
-        }
-        body.night .loading-bar {
-            background: #222222;
-        }
-        body.night #loading-progress {
-            background: #ffffff;
-        }
-        body.night #top-bar {
-            background: rgba(20, 20, 20, 0.88);
-            border-color: rgba(255, 255, 255, 0.35);
-        }
-        body.night #top-bar button {
-            color: #eeeeee;
-        }
-        body.night #top-bar button:hover {
-            background: rgba(255, 255, 255, 0.08);
-        }
-        body.night #platform-bar {
-            background: rgba(20, 20, 20, 0.88);
-            border-color: rgba(255, 255, 255, 0.35);
-        }
-        body.night .platform-link,
-        body.night .platform-button {
-            color: #eeeeee;
-        }
-        body.night .platform-link:hover,
-        body.night .platform-button:hover {
-            background: rgba(255, 255, 255, 0.08);
-        }
-        body.night .axis-button {
-            color: #ffffff;
-        }
-        body.night .axis-button:hover {
-            background: #ffffff;
-            color: #000000;
-        }
-        body.night .axis-reset {
-            background: #ffffff;
-            color: #000000;
-        }
-        body.night #theme-toggle,
-        body.night #music-toggle {
-            background: rgba(20, 20, 20, 0.90);
-            border-color: rgba(255, 255, 255, 0.12);
-            color: white;
-        }
-        body.night #theme-toggle button,
-        body.night #music-button {
-            color: white;
-        }
-        body.night #modal-layer {
-            background: rgba(0, 0, 0, 0.58);
-        }
-        body.night .modal {
-            background: rgba(20, 20, 20, 0.97);
-            color: #eeeeee;
-            border-color: rgba(255, 255, 255, 0.10);
-            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.60);
-        }
-        body.night .modal p {
-            color: #b8b8b8;
-        }
-        body.night .modal-kicker {
-            color: #888888;
-        }
-        body.night .modal-close {
-            background: #2b2b2b;
-            color: #eeeeee;
-        }
-        body.night .modal-close:hover {
-            background: #3a3a3a;
-        }
-        body.night .about-role {
-            color: #999999;
-        }
-        body.night .skill {
-            background: #2b2b2b;
-            color: #eeeeee;
-        }
-        body.night .skill i {
-            color: #bbbbbb;
-        }
-        body.night .skill-group-title {
-            color: #999999;
-        }
-        body.night .project-card {
-            background: #292929;
-            border-color: rgba(255, 255, 255, 0.08);
-        }
-        body.night .project-number {
-            color: #999999;
-        }
-        body.night .project-description {
-            color: #b8b8b8;
-        }
-        body.night .tech {
-            background: #383838;
-            color: #eeeeee;
-        }
-        body.night .tech i {
-            color: #bbbbbb;
-        }
-        body.night .project-link {
-            background: #ffffff;
-            color: #000000;
-        }
-        body.night .project-code {
-            background: #ffffff;
-            color: #000000;
-        }
-        body.night .project-note {
-            color: #888888;
-            border-top-color: rgba(255, 255, 255, 0.08);
-        }
-        body.night .certificate {
-            background: #292929;
-            border-color: rgba(255, 255, 255, 0.08);
-        }
-        body.night .certificate-icon {
-            color: #bbbbbb;
-        }
-        body.night .certificate-info span {
-            color: #999999;
-        }
-        body.night .certificate-info span i {
-            color: #888888;
-        }
+        .certificate-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .certificate { display: flex; align-items: center; gap: 12px; padding: 17px; border-radius: 15px; background: #f6f6f6; border: 1px solid rgba(0, 0, 0, 0.07); }
+        .certificate-icon { font-size: 26px; width: 40px; text-align: center; flex-shrink: 0; color: #555; }
+        .certificate-info strong { display: block; margin-bottom: 4px; font-size: 14px; }
+        .certificate-info span { color: #777; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+        .certificate-info span i { font-size: 13px; color: #888; }
 
-       
+        body.night, body.night #app { background: #000000; }
+        body.night #loading-screen { background: #000000; color: #ffffff; }
+        body.night .loading-subtitle { color: #888888; }
+        body.night .loading-bar { background: #222222; }
+        body.night #loading-progress { background: #ffffff; }
+        body.night #top-bar, body.night #platform-bar { background: rgba(20, 20, 20, 0.88); border-color: rgba(255, 255, 255, 0.35); }
+        body.night #top-bar button, body.night .platform-link, body.night .platform-button { color: #eeeeee; }
+        body.night #top-bar button:hover, body.night .platform-link:hover, body.night .platform-button:hover { background: rgba(255, 255, 255, 0.08); }
+        body.night .axis-button { color: #ffffff; }
+        body.night .axis-button:hover { background: #ffffff; color: #000000; }
+        body.night .axis-reset { background: #ffffff; color: #000000; }
+        body.night #theme-toggle, body.night #music-toggle { background: rgba(20, 20, 20, 0.90); border-color: rgba(255, 255, 255, 0.12); color: white; }
+        body.night #theme-toggle button, body.night #music-button { color: white; }
+        body.night #modal-layer { background: rgba(0, 0, 0, 0.58); }
+        body.night #detail-layer { background: rgba(0, 0, 0, 0.7); }
+        body.night .modal { background: rgba(20, 20, 20, 0.97); color: #eeeeee; border-color: rgba(255, 255, 255, 0.10); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.60); }
+        body.night .modal p { color: #b8b8b8; }
+        body.night .modal-kicker, body.night .detail-section h3 { color: #888888; }
+        body.night .modal-close { background: #2b2b2b; color: #eeeeee; }
+        body.night .modal-close:hover { background: #3a3a3a; }
+        body.night .about-role { color: #999999; }
+        body.night .skill { background: #2b2b2b; color: #eeeeee; }
+        body.night .skill i { color: #bbbbbb; }
+        body.night .skill-group-title { color: #999999; }
+        body.night .project-card { background: #292929; border-color: rgba(255, 255, 255, 0.08); }
+        body.night .project-card:hover { border-color: rgba(255, 255, 255, 0.25); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4); }
+        body.night .project-card:focus-visible { outline-color: #fff; }
+        body.night .project-number { color: #999999; }
+        body.night .project-description { color: #b8b8b8; }
+        body.night .project-more { color: #999999; }
+        body.night .tech { background: #383838; color: #eeeeee; }
+        body.night .tech i { color: #bbbbbb; }
+        body.night .project-link, body.night .project-code { background: #ffffff; color: #000000; }
+        body.night .project-note { color: #888888; border-top-color: rgba(255, 255, 255, 0.08); }
+        body.night .detail-footer { border-top-color: rgba(255, 255, 255, 0.1); }
+        body.night .certificate { background: #292929; border-color: rgba(255, 255, 255, 0.08); }
+        body.night .certificate-icon { color: #bbbbbb; }
+        body.night .certificate-info span { color: #999999; }
+        body.night .certificate-info span i { color: #888888; }
+
         @media (max-width: 768px) {
-            #top-bar {
-                top: 10px;
-                width: calc(100% - 20px);
-                min-height: 48px;
-                gap: 2px;
-                padding: 5px;
-            }
-            #top-bar button {
-                flex: 1;
-                padding: 9px 5px;
-                font-size: 11px;
-                white-space: nowrap;
-            }
-            #platform-wrap {
-                top: 68px;
-            }
-            #platform-bar {
-                gap: 3px;
-                padding: 5px 6px;
-            }
-            .platform-link,
-            .platform-button {
-                width: 34px;
-                height: 34px;
-            }
-            .platform-link svg,
-            .platform-button svg {
-                width: 18px;
-                height: 18px;
-            }
-            #contact-popover {
-                right: 50%;
-                width: min(270px, 84vw);
-                transform: translate(50%, -6px);
-            }
-            #contact-popover.active {
-                transform: translate(50%, 0);
-            }
-            #axis-control-wrap {
-                right: 12px;
-                padding: 4px;
-            }
-            #axis-control {
-                grid-template-columns: 27px 27px 27px;
-                grid-template-rows: 27px 27px;
-                gap: 2px;
-            }
-            .axis-button {
-                width: 27px;
-                height: 27px;
-                border-radius: 7px;
-                font-size: 10px;
-            }
-            .axis-reset {
-                width: 24px;
-                height: 24px;
-                font-size: 12px;
-            }
-            #theme-toggle {
-                right: 12px;
-                bottom: 12px;
-            }
-            #music-toggle {
-                left: 12px;
-                bottom: 12px;
-            }
-            #theme-label,
-            #music-label {
-                display: none;
-            }
-            #modal-layer {
-                padding: 12px;
-            }
-            .modal {
-                width: 100%;
-                max-height: 90vh;
-                padding: 25px 20px;
-                border-radius: 20px;
-            }
-            .about-layout {
-                grid-template-columns: 1fr;
-                gap: 18px;
-            }
-            .about-photo {
-                width: 120px;
-                height: 145px;
-            }
-            .certificate-list {
-                grid-template-columns: 1fr;
-            }
-            .project-actions {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .project-actions .action-group {
-                justify-content: center;
-            }
+            #top-bar { top: 10px; width: calc(100% - 20px); min-height: 48px; gap: 2px; padding: 5px; }
+            #top-bar button { flex: 1; padding: 9px 5px; font-size: 11px; white-space: nowrap; }
+            #platform-wrap { top: 68px; }
+            #platform-bar { gap: 3px; padding: 5px 6px; }
+            .platform-link, .platform-button { width: 34px; height: 34px; }
+            .platform-link svg, .platform-button svg { width: 18px; height: 18px; }
+            #contact-popover { right: 50%; width: min(270px, 84vw); transform: translate(50%, -6px); }
+            #contact-popover.active { transform: translate(50%, 0); }
+            #axis-control-wrap { right: 12px; padding: 4px; }
+            #axis-control { grid-template-columns: 27px 27px 27px; grid-template-rows: 27px 27px; gap: 2px; }
+            .axis-button { width: 27px; height: 27px; border-radius: 7px; font-size: 10px; }
+            .axis-reset { width: 24px; height: 24px; font-size: 12px; }
+            #theme-toggle { right: 12px; bottom: 12px; }
+            #music-toggle { left: 12px; bottom: 12px; }
+            #theme-label, #music-label { display: none; }
+            #modal-layer, #detail-layer { padding: 12px; }
+            .modal { width: 100%; max-height: 90vh; padding: 25px 20px; border-radius: 20px; }
+            .about-layout { grid-template-columns: 1fr; gap: 18px; }
+            .about-photo { width: 120px; height: 145px; }
+            .certificate-list { grid-template-columns: 1fr; }
+            .project-actions { flex-direction: column; align-items: stretch; }
+            .project-actions .action-group { justify-content: center; }
+            .project-more { text-align: center; }
         }
     </style>
 </head>
 
 <body>
 
-   
     <div id="loading-screen">
         <div class="loading-title">Loading experience</div>
         <div class="loading-subtitle">Preparing the 3D environment…</div>
-        <div class="loading-bar">
-            <div id="loading-progress"></div>
-        </div>
+        <div class="loading-bar"><div id="loading-progress"></div></div>
         <div id="loading-percent">0%</div>
     </div>
 
     <div id="app">
-
-        <!-- 3D ROOM -->
         <div id="canvas-container"></div>
 
-        <!-- TOP BAR -->
         <nav id="top-bar">
             <button onclick="openModal('about')">About</button>
             <button onclick="openModal('skills')">Skills</button>
@@ -944,54 +264,38 @@
             <button onclick="openModal('certifications')">Certifications</button>
         </nav>
 
-       
         <div id="platform-wrap">
             <div id="platform-bar">
 
                 <a class="platform-link" href="https://www.linkedin.com/in/omanshubhatt/" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V8.99h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.61 0 4.27 2.38 4.27 5.48v6.27zM5.32 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM3.54 20.45H7.1V8.99H3.54v11.46z"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V8.99h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.61 0 4.27 2.38 4.27 5.48v6.27zM5.32 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM3.54 20.45H7.1V8.99H3.54v11.46z"/></svg>
                 </a>
 
                 <a class="platform-link" href="https://github.com/Omanshu09" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.11.79-.25.79-.56v-2.16c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.73.08-.72.08-.72 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.73-1.56-2.57-.29-5.28-1.28-5.28-5.7 0-1.26.45-2.28 1.2-3.08-.12-.29-.52-1.46.11-3.04 0 0 .98-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.18-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.75.8 1.2 1.82 1.2 3.08 0 4.43-2.71 5.4-5.29 5.69.41.36.78 1.08.78 2.18v3.23c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5z"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.11.79-.25.79-.56v-2.16c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.73.08-.72.08-.72 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.73-1.56-2.57-.29-5.28-1.28-5.28-5.7 0-1.26.45-2.28 1.2-3.08-.12-.29-.52-1.46.11-3.04 0 0 .98-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.18-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.75.8 1.2 1.82 1.2 3.08 0 4.43-2.71 5.4-5.29 5.69.41.36.78 1.08.78 2.18v3.23c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
                 </a>
 
                 <a class="platform-link" href="https://www.codewars.com/users/Omanshu" target="_blank" rel="noopener noreferrer" title="Codewars" aria-label="Codewars">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 2.5 14.6 7l5.1.9-3.5 3.8.7 5.2L12 14.7 7.1 17l.7-5.2-3.5-3.8L9.4 7 12 2.5zm0 4.1-1.2 2.1-2.4.4 1.7 1.8-.3 2.4-1-1.8-2.4-.4L12 6.6z"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><path d="M8.7 7.3 4 12l4.7 4.7 1.4-1.4L6.8 12l3.3-3.3-1.4-1.4zm6.6 0-1.4 1.4 3.3 3.3-3.3 3.3 1.4 1.4L20 12l-4.7-4.7zM13.2 5.5l-2.4.5-.1.5 2.4 12.5 2.4-.5.1-.5-2.4-12.5z"/></svg>
                 </a>
 
                 <button class="platform-button" onclick="toggleContact(event)" title="Contact Me" aria-label="Contact Me">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M20 15.5a3.8 3.8 0 0 1-3.8 3.8c-6.3 0-11.5-5.2-11.5-11.5A3.8 3.8 0 0 1 8.5 4h1.2c.5 0 .9.3 1 .8l.8 3a1 1 0 0 1-.3 1l-1.4 1.4a10 10 0 0 0 4 4l1.4-1.4a1 1 0 0 1 1-.3l3 .8c.5.1.8.5.8 1v1.2z"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><path d="M20 15.5a3.8 3.8 0 0 1-3.8 3.8c-6.3 0-11.5-5.2-11.5-11.5A3.8 3.8 0 0 1 8.5 4h1.2c.5 0 .9.3 1 .8l.8 3a1 1 0 0 1-.3 1l-1.4 1.4a10 10 0 0 0 4 4l1.4-1.4a1 1 0 0 1 1-.3l3 .8c.5.1.8.5.8 1v1.2z"/></svg>
                 </button>
 
                 <a class="platform-link" href="Omanshu_Bhatt_Resume.pdf" download="Omanshu_Bhatt_Resume.pdf" title="Download Resume" aria-label="Download Resume">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM5 19h14v2H5v-2z"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM5 19h14v2H5v-2z"/></svg>
                 </a>
 
                 <div id="contact-popover">
                     <div class="contact-title">Contact Me</div>
-                    <a class="contact-item" href="mailto:omanshu25@gmail.com">
-                        <strong>Email</strong> omanshu25@gmail.com
-                    </a>
-                    <a class="contact-item" href="tel:+918755118493">
-                        <strong>Phone</strong> +91 8755 11 84 93
-                    </a>
+                    <a class="contact-item" href="mailto:omanshu25@gmail.com"><strong>Email</strong> omanshu25@gmail.com</a>
+                    <a class="contact-item" href="tel:+918755118493"><strong>Phone</strong> +91 8755 11 84 93</a>
                 </div>
 
             </div>
         </div>
 
-      
         <div id="axis-control-wrap">
             <div id="axis-control">
                 <button class="axis-button axis-y-positive" onclick="rotateModel('yPositive')" aria-label="Up" title="Up">↑</button>
@@ -1001,212 +305,64 @@
             </div>
         </div>
 
-     
         <div id="music-toggle">
             <button id="music-button" onclick="toggleMusic()" title="Play music">▶</button>
             <span id="music-label">Music</span>
         </div>
         <audio id="background-music" src="music.mp4" preload="auto" loop></audio>
 
-      
         <div id="theme-toggle">
             <button onclick="setTheme('day')" title="Day mode">☀</button>
             <span id="theme-label">Day</span>
             <button onclick="setTheme('night')" title="Night mode">☾</button>
         </div>
-
     </div>
-
 
     <div id="modal-layer">
         <div class="modal">
-            <button class="modal-close" onclick="closeModal()">×</button>
+            <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
 
-           
             <div id="modal-about" class="modal-content">
                 <div class="modal-kicker">About Me</div>
-                <h2>Building intelligent systems that actually work.</h2>
+                <h2>Building software that holds up outside a demo.</h2>
                 <div class="about-layout">
                     <img src="About Me photo.jpg" alt="Omanshu Bhatt" class="about-photo">
                     <div>
                         <div class="about-name">Omanshu Bhatt</div>
                         <div class="about-role">AI/ML & Full-Stack Developer</div>
-                        <p>I'm an AI/ML and Full-Stack Developer focused on building production-grade AI and distributed systems. I work across the complete engineering stack, from retrieval and reasoning pipelines to low-latency APIs and real-time collaborative applications.</p>
-                        <p>My work includes systems for web research, evidence retrieval, real-time collaboration, code intelligence and machine learning, with an emphasis on reliability, practical architecture and deployable software.</p>
-                        <p>I enjoy turning technically complex ideas into products that are understandable, useful and built to work outside of a demo environment.</p>
+                        <p>I'm a Computer Engineering graduate who builds AI-powered and full-stack software. I like working across the whole stack: retrieval pipelines on the backend, fast APIs in the middle, and interfaces people can pick up without a manual.</p>
+                        <p>My recent work includes a web research engine, a real-time collaborative workspace, a video calling app that translates speech on the device, a support helpdesk and an autonomous document agent. Each one is deployed and has a live link you can open.</p>
+                        <p>I pick up new tools quickly. I care about clean code, sensible architecture and turning a rough idea into something people actually use. I'm looking for software and AI engineering roles where I can keep learning and ship real products.</p>
                     </div>
                 </div>
             </div>
 
-       
             <div id="modal-skills" class="modal-content" style="display:none;">
                 <div class="modal-kicker">Technical Skills</div>
                 <h2>What I work with</h2>
-
-                <div class="skill-group">
-                    <div class="skill-group-title">Languages</div>
-                    <div class="skill-list">
-                        <span class="skill"><i class="fab fa-python"></i>Python</span>
-                        <span class="skill"><i class="fab fa-golang"></i>Go</span>
-                        <span class="skill"><i class="fab fa-java"></i>Java</span>
-                        <span class="skill"><i class="fab fa-js"></i>JavaScript</span>
-                        <span class="skill"><i class="fas fa-code"></i>C</span>
-                        <span class="skill"><i class="fab fa-typescript"></i>TypeScript</span>
-                    </div>
-                </div>
-
-                <div class="skill-group">
-                    <div class="skill-group-title">Web & Frameworks</div>
-                    <div class="skill-list">
-                        <span class="skill"><i class="fab fa-react"></i>React.js</span>
-                        <span class="skill"><i class="fas fa-bolt"></i>FastAPI</span>
-                        <span class="skill"><i class="fab fa-node-js"></i>Node.js</span>
-                        <span class="skill"><i class="fas fa-crown"></i>Django</span>
-                        <span class="skill"><i class="fab fa-html5"></i>HTML</span>
-                        <span class="skill"><i class="fab fa-css3-alt"></i>CSS</span>
-                    </div>
-                </div>
-
-                <div class="skill-group">
-                    <div class="skill-group-title">Data & Databases</div>
-                    <div class="skill-list">
-                        <span class="skill"><i class="fas fa-search"></i>Elasticsearch</span>
-                        <span class="skill"><i class="fas fa-database"></i>PostgreSQL</span>
-                        <span class="skill"><i class="fas fa-database"></i>Redis</span>
-                        <span class="skill"><i class="fas fa-database"></i>Neon</span>
-                    </div>
-                </div>
-
-                <div class="skill-group">
-                    <div class="skill-group-title">AI / ML</div>
-                    <div class="skill-list">
-                        <span class="skill"><i class="fas fa-fire"></i>PyTorch</span>
-                        <span class="skill"><i class="fas fa-link"></i>LangChain</span>
-                        <span class="skill"><i class="fas fa-robot"></i>Generative AI</span>
-                        <span class="skill"><i class="fas fa-book"></i>RAG</span>
-                        <span class="skill"><i class="fas fa-database"></i>Vector Databases</span>
-                    </div>
-                </div>
-
-                <div class="skill-group">
-                    <div class="skill-group-title">Cloud, DevOps & Systems</div>
-                    <div class="skill-list">
-                        <span class="skill"><i class="fab fa-aws"></i>AWS</span>
-                        <span class="skill"><i class="fab fa-docker"></i>Docker</span>
-                        <span class="skill"><i class="fas fa-ship"></i>Kubernetes</span>
-                        <span class="skill"><i class="fas fa-envelope"></i>Kafka</span>
-                        <span class="skill"><i class="fas fa-sync"></i>CI/CD</span>
-                        <span class="skill"><i class="fas fa-robot"></i>Jenkins</span>
-                        <span class="skill"><i class="fab fa-github"></i>GitHub Actions</span>
-                    </div>
-                </div>
-
-                <div class="skill-group">
-                    <div class="skill-group-title">Distributed & Realtime Systems</div>
-                    <div class="skill-list">
-                        <span class="skill"><i class="fas fa-pen"></i>Yjs</span>
-                        <span class="skill"><i class="fas fa-code-branch"></i>CRDTs</span>
-                        <span class="skill"><i class="fas fa-signal"></i>Ably</span>
-                        <span class="skill"><i class="fas fa-database"></i>IndexedDB</span>
-                        <span class="skill"><i class="fas fa-globe"></i>REST APIs</span>
-                        <span class="skill"><i class="fas fa-sync"></i>Distributed State Synchronization</span>
-                    </div>
-                </div>
-
-                <div class="skill-group">
-                    <div class="skill-group-title">Core CS</div>
-                    <div class="skill-list">
-                        <span class="skill"><i class="fas fa-code"></i>Data Structures & Algorithms</span>
-                        <span class="skill"><i class="fas fa-desktop"></i>Operating Systems</span>
-                        <span class="skill"><i class="fas fa-database"></i>Database Management Systems</span>
-                        <span class="skill"><i class="fas fa-puzzle-piece"></i>Object-Oriented Programming</span>
-                    </div>
-                </div>
+                <div id="skills-container"></div>
             </div>
 
-         
             <div id="modal-projects" class="modal-content" style="display:none;">
                 <div class="modal-kicker">Projects & Engineering Work</div>
                 <h2>Systems I've built</h2>
-                <div class="project-list" id="project-list-container">
-                
-                </div>
+                <div class="project-list" id="project-list-container"></div>
             </div>
 
-         
             <div id="modal-certifications" class="modal-content" style="display:none;">
                 <div class="modal-kicker">Certifications</div>
                 <h2>Learning beyond the classroom.</h2>
-                <div class="certificate-list">
-                    <div class="certificate">
-                        <div class="certificate-icon"><i class="fas fa-certificate"></i></div>
-                        <div class="certificate-info">
-                            <strong>Agentic AI Certified Foundations Associate</strong>
-                            <span><i class="fas fa-building"></i>Oracle</span>
-                        </div>
-                    </div>
-                    <div class="certificate">
-                        <div class="certificate-icon"><i class="fas fa-university"></i></div>
-                        <div class="certificate-info">
-                            <strong>AI, Justice and Rule of Law</strong>
-                            <span><i class="fas fa-graduation-cap"></i>University of Oxford</span>
-                        </div>
-                    </div>
-                    <div class="certificate">
-                        <div class="certificate-icon"><i class="fas fa-briefcase"></i></div>
-                        <div class="certificate-info">
-                            <strong>Career Edge — Young Professional</strong>
-                            <span><i class="fas fa-building"></i>TATA / TCS iON</span>
-                        </div>
-                    </div>
-                    <div class="certificate">
-                        <div class="certificate-icon"><i class="fas fa-shield-alt"></i></div>
-                        <div class="certificate-info">
-                            <strong>Cybersecurity Analyst Job Simulation</strong>
-                            <span><i class="fas fa-building"></i>TATA</span>
-                        </div>
-                    </div>
-                    <div class="certificate">
-                        <div class="certificate-icon"><i class="fas fa-shield-halved"></i></div>
-                        <div class="certificate-info">
-                            <strong>Cyber Job Simulation</strong>
-                            <span><i class="fas fa-building"></i>Deloitte</span>
-                        </div>
-                    </div>
-                    <div class="certificate">
-                        <div class="certificate-icon"><i class="fas fa-satellite"></i></div>
-                        <div class="certificate-info">
-                            <strong>Hyperspectral Data for Land and Coastal Systems</strong>
-                            <span><i class="fas fa-rocket"></i>NASA</span>
-                        </div>
-                    </div>
-                    <div class="certificate">
-                        <div class="certificate-icon"><i class="fas fa-laptop-code"></i></div>
-                        <div class="certificate-info">
-                            <strong>Web Development Bootcamp</strong>
-                            <span><i class="fas fa-graduation-cap"></i>Udemy</span>
-                        </div>
-                    </div>
-                    <div class="certificate">
-                        <div class="certificate-icon"><i class="fas fa-chart-bar"></i></div>
-                        <div class="certificate-info">
-                            <strong>Introduction to Data Science</strong>
-                            <span><i class="fas fa-building"></i>Cisco</span>
-                        </div>
-                    </div>
-                    <div class="certificate">
-                        <div class="certificate-icon"><i class="fas fa-code"></i></div>
-                        <div class="certificate-info">
-                            <strong>Software Engineering Job Simulation</strong>
-                            <span><i class="fas fa-building"></i>Commonwealth Bank</span>
-                        </div>
-                    </div>
-                </div>
+                <div class="certificate-list" id="certificate-container"></div>
             </div>
-
         </div>
     </div>
 
+    <div id="detail-layer" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+        <div class="modal" id="detail-modal">
+            <button class="modal-close" onclick="closeDetail()" aria-label="Close project details">×</button>
+            <div id="detail-body"></div>
+        </div>
+    </div>
 
     <script type="importmap">
         {
@@ -1223,7 +379,6 @@
         import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/DRACOLoader.js';
         import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js';
 
-        
         const loadingScreen = document.getElementById('loading-screen');
         const loadingProgress = document.getElementById('loading-progress');
         const loadingPercent = document.getElementById('loading-percent');
@@ -1241,15 +396,12 @@
             }, 300);
         }
 
-        
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0xffffff);
 
-       
         const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 2000);
         camera.position.set(5, 2, 8);
 
-       
         const renderer = new THREE.WebGLRenderer({
             antialias: true,
             alpha: false,
@@ -1263,7 +415,6 @@
         renderer.setClearColor(0xffffff, 1);
         document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-       
         const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x555555, 2.5);
         scene.add(hemisphereLight);
         const directionalLight = new THREE.DirectionalLight(0xffffff, 3);
@@ -1273,14 +424,12 @@
         secondDirectionalLight.position.set(-5, 5, -5);
         scene.add(secondDirectionalLight);
 
-       
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableRotate = false;
         controls.enableZoom = false;
         controls.enablePan = false;
         controls.enableDamping = false;
 
-       
         let pivot = null;
         let model = null;
         let mixer = null;
@@ -1292,14 +441,12 @@
         const ROTATION_STEP = THREE.MathUtils.degToRad(12);
         const MODEL_VERTICAL_OFFSET = -0.50;
 
-       
         const dracoLoader = new DRACOLoader();
         dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/draco/');
 
         const loader = new GLTFLoader();
         loader.setDRACOLoader(dracoLoader);
 
-       
         loader.load(
             './3D.glb',
             function(gltf) {
@@ -1378,7 +525,6 @@
             }
         );
 
-       
         function updateCamera() {
             const isMobile = window.innerWidth <= 768;
             camera.fov = isMobile ? 58 : 40;
@@ -1388,18 +534,11 @@
         updateCamera();
         window.addEventListener('resize', updateCamera);
 
-        
         window.rotateModel = function(direction) {
             if (!pivot) return;
-            if (direction === 'xPositive') {
-                targetRotationY -= ROTATION_STEP;
-            }
-            if (direction === 'xNegative') {
-                targetRotationY += ROTATION_STEP;
-            }
-            if (direction === 'yPositive') {
-                targetRotationX += ROTATION_STEP;
-            }
+            if (direction === 'xPositive') targetRotationY -= ROTATION_STEP;
+            if (direction === 'xNegative') targetRotationY += ROTATION_STEP;
+            if (direction === 'yPositive') targetRotationX += ROTATION_STEP;
         };
 
         window.resetModelRotation = function() {
@@ -1408,7 +547,6 @@
             targetRotationY = originalRotationY;
         };
 
-       
         const clock = new THREE.Clock();
 
         function animate() {
@@ -1430,7 +568,6 @@
         }
         animate();
 
-      
         const origSetTheme = window.setTheme;
         window.setTheme = function(theme) {
             if (origSetTheme) origSetTheme(theme);
@@ -1453,271 +590,357 @@
         }, 100);
     </script>
 
-   
     <script>
-    
+        const NOTE = 'Fully functional codebase available for review. While not currently deployed, the implementation is complete and ready for production.';
+
         const projects = [{
-            id: 1,
-            number: '01',
             title: 'ATLAS — Web Research & Evidence Engine',
-            short: 'A research-driven web evidence engine that performs query processing, multi-source web retrieval, content extraction, relevance filtering and ranking before synthesizing structured, source-backed responses.',
-            tech: ['Web Search', 'Information Retrieval', 'Evidence Extraction', 'RAG', 'LLM', 'FastAPI', 'React',
-                'Docker'
-            ],
+            short: 'A web research engine that searches several sources at once, pulls out the useful text, filters and ranks it, then answers from the evidence it found. It runs in three modes: plain web search, evidence-backed search and LLM-written summaries.',
+            tech: ['Python', 'FastAPI', 'React', 'Web Search', 'Information Retrieval', 'BM25', 'RAG', 'LLM', 'Docker'],
             live: 'https://search-engine-frontend-xi.vercel.app/',
-            code: 'https://github.com/Omanshu09/Search-Engine'
+            code: 'https://github.com/Omanshu09/Search-Engine',
+            overview: 'Atlas takes a question, searches multiple sources in parallel, extracts the readable content from each page, drops the noise, ranks what is left with BM25 and shows where every claim came from. You decide how much help you want: raw search results, an evidence view with the supporting passages, or a short LLM summary written only from that evidence.',
+            why: 'Search results make you open ten tabs to check one fact. Chat answers give you a confident paragraph with no way to verify it. I wanted something in the middle where the answer is quick but the proof stays one click away.',
+            how: 'A FastAPI backend handles query processing, multi-source retrieval, content extraction and relevance filtering. BM25 ranks the passages. In the LLM mode the model only sees the retrieved evidence, so the summary stays tied to real sources. The React frontend switches between the three modes. The whole thing ships in Docker.',
+            challenges: 'Web pages are messy. Boilerplate, ads and broken markup pollute the text, so extraction and filtering took more tuning than the ranking itself. Keeping response times reasonable while hitting several sources was the other fight. I benchmarked it across more than 100 research queries to find where it failed.',
+            objective: 'Make researching a topic faster without asking anyone to trust an answer blindly.',
+            usage: 'Type a question and pick a mode. Use web search when you only want links. Use evidence search when you need the passages behind a claim. Use the summary mode for a quick overview you can still trace back to its sources.'
         }, {
-            id: 2,
-            number: '02',
             title: 'NEXUS — Real-Time Collaborative Engineering Workspace',
-            short: 'A real-time collaborative engineering workspace enabling multiple users to edit a shared CRDT-based notepad with near-instant synchronization, offline persistence, automatic recovery and isolated Python execution.',
-            tech: ['React', 'TypeScript', 'Vite', 'Node.js', 'MySQL', 'CRDT', 'IndexedDB', 'E2B'],
+            short: 'A shared workspace where several people edit one notepad at the same time. Changes sync almost instantly, survive a dropped connection and can be run as Python inside an isolated sandbox with the output shared with everyone in the room.',
+            tech: ['React', 'TypeScript', 'Vite', 'Node.js', 'Express', 'Yjs', 'CRDT', 'Ably', 'IndexedDB', 'PostgreSQL', 'E2B', 'REST APIs'],
             live: 'https://nexus-deployment-frontend.vercel.app/',
-            code: 'https://github.com/Omanshu09/Nexus-deployment'
+            code: 'https://github.com/Omanshu09/Nexus-deployment',
+            overview: 'Nexus is a multi-user workspace built around a CRDT-based notepad. Everyone in a room types into the same document with near-instant sync. Any snippet can be executed as Python in a sandbox, and the result shows up for all participants.',
+            why: 'Working on code together over a call is clumsy. Screen sharing makes one person the driver while the other waits. I wanted a place where two or more people type in the same space and run code together.',
+            how: 'Yjs CRDTs merge edits from every user without a central lock, so concurrent typing never overwrites anyone. Ably carries updates between clients. IndexedDB keeps a local copy, which lets a document recover after a connectivity loss. Python runs in an E2B sandbox so user code never touches my server. PostgreSQL stores the workspaces behind an Express API.',
+            challenges: 'Sync bugs only show up under real concurrency, so I tested with several tabs typing at once. Recovering cleanly after going offline and reconnecting needed careful state handling. The sandbox also had to return its output to everyone in the room instead of only the person who pressed run.',
+            objective: 'A small and dependable shared workspace for working through code with other people in real time.',
+            usage: 'Create or join a workspace and share the link. Start typing and watch others type. Press run to execute Python and everyone sees the same output. If you drop offline for a while, your work is still there when you reconnect.'
         }, {
-            id: 3,
-            number: '03',
+            title: 'North Star — Customer Support Helpdesk',
+            short: 'A full-stack helpdesk where customers raise and track support tickets while admins prioritise, reply and update status. It has cookie-based JWT sign-in, roles enforced on the server, activity history and in-app notifications.',
+            tech: ['Next.js', 'React', 'TypeScript', 'Node.js', 'Express', 'Prisma', 'PostgreSQL', 'Neon', 'JWT', 'Zod', 'Vitest', 'Supertest', 'Vercel', 'Render'],
+            live: 'https://north-star-omanshu.vercel.app/',
+            code: 'https://github.com/Omanshu09/North-Star',
+            overview: 'North Star is a ticketing system with two sides. Customers open tickets and follow them through to resolution. Admins work a queue, set priority, reply and move tickets between statuses. Every change lands in an activity history so nobody has to ask what happened.',
+            why: 'Support requests usually live in email threads where nobody knows who owns what. I wanted to build the kind of flow a real team would use, with clear roles and a visible trail.',
+            how: 'A Next.js frontend talks to an Express API. Prisma models users, tickets, replies and activity on PostgreSQL hosted on Neon. JWTs travel in cookies. Zod validates every request body. Role checks run on the server, so a customer cannot reach admin routes by editing the UI. Vitest and Supertest cover the API, and the endpoints are documented.',
+            challenges: 'Authorization was the main one. Hiding a button is not security, so every route checks the role. Keeping history and notifications consistent when several actions touch one ticket needed clean data modelling. Free-tier hosting also means a cold start on the backend.',
+            objective: 'A clean and trustworthy support flow where every ticket has an owner, a status and a trail.',
+            usage: 'Sign up as a customer to raise tickets and follow them. Sign in as an admin to set priority, reply and change status. Notifications show up when something on your ticket moves.'
+        }, {
+            title: 'VisionLab — AI Image Segmentation & Background Removal',
+            short: 'Upload an image and VisionLab outlines every object it finds. Pick one to remove the background or export it as a transparent PNG. Segmentation runs on a pre-trained YOLO11n-seg model behind a FastAPI backend.',
+            tech: ['Python', 'PyTorch', 'Ultralytics YOLO', 'OpenCV', 'NumPy', 'Pillow', 'FastAPI', 'React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Vercel', 'Render'],
+            live: 'https://frontend-omanshu.vercel.app/',
+            code: 'https://github.com/Omanshu09/VisionLab',
+            overview: 'VisionLab detects each object in a photo as its own instance, draws its outline and lets you act on it. You can strip the background from the whole image or isolate a single object and download it as a transparent PNG.',
+            why: 'Background removal tools are everywhere but most of them are black boxes. I wanted to show what the model actually detects and let the user choose what to keep.',
+            how: 'The React frontend sends the image to FastAPI. A pre-trained YOLO11n-seg model (COCO weights, not fine-tuned) returns an instance mask per object. OpenCV, NumPy and Pillow turn a mask into a cutout with a transparent background. The frontend sits on Vercel and the model API on Render.',
+            challenges: 'Exports were the tricky part. Masks have to be resized to the original image or the edges drift. At one point the isolate and remove-background actions returned the untouched original, so I traced and fixed the export path end to end. Free-tier hosting adds a cold start on the first request.',
+            objective: 'Make instance segmentation something anyone can try in a browser and leave with a usable file.',
+            usage: 'Drop in a photo and wait for the outlines. Click an object. Choose isolate or remove background then download the PNG.'
+        }, {
             title: 'FluoCall — Real-Time Translated Video Calling',
-            short: 'A peer-to-peer video calling app where each participant speaks their own language and sees and hears the other in theirs. Whisper speech recognition and NLLB-200 translation run entirely on-device via WebGPU with a WASM fallback — no backend, no API keys, no signup — with translated captions and optional dubbed audio flowing over a WebRTC data channel.',
-            tech: ['React', 'TypeScript', 'Vite', 'WebRTC', 'Web Workers', 'Whisper STT', 'NLLB-200', 'WebGPU',
-                'Web Speech API', 'Vercel'
-            ],
+            short: 'A peer-to-peer video call where each person speaks their own language and sees and hears the other in theirs. Speech recognition and translation run on the device with no backend, no API keys and no signup.',
+            tech: ['React', 'TypeScript', 'Vite', 'WebRTC', 'Web Workers', 'Whisper STT', 'NLLB-200', 'WebGPU', 'Web Speech API', 'Vercel'],
             live: 'https://fluo-call.vercel.app/',
             code: 'https://github.com/Omanshu09/Fluo-Call',
+            overview: 'FluoCall connects two people over WebRTC. Whisper turns speech into text, NLLB-200 translates it, and the other side receives translated captions with optional dubbed audio. All the model work happens in the browser through WebGPU with a WASM fallback.',
+            why: 'Language is the first wall in a call with someone abroad. Most translation tools need accounts or send your audio to a server. I wanted one that runs locally with nothing to sign up for.',
+            how: 'WebRTC links the peers directly. Whisper and NLLB-200 run inside Web Workers so the call stays smooth. Translated text travels over a WebRTC data channel. The Web Speech API handles the dubbed voice.',
+            challenges: 'Running large models inside a browser tab without freezing the call was the main problem, and Web Workers solved most of it. Model download size and load time needed attention. WebGPU is not available everywhere, which is why the WASM fallback exists.',
+            objective: 'Let two people talk in their own languages with no backend and no setup.',
+            usage: 'Open the link and share the room with the other person. Pick your language and wait for the models to load once. Talk normally and read or hear the translation.'
         }, {
-            id: 4,
-            number: '04',
             title: 'TaskPilot AI — Autonomous Document Agent',
-            short: 'An autonomous AI agent that turns a plain-language request into a finished Word document. It plans its own tasks, runs them in dependency order with tools (analysis, calculator, writer and document builder), retries on failure and returns the task list, execution log and a validated .docx file. Built with multi-step planning, request validation, rate limiting and safe error handling.',
-            tech: ['Python', 'FastAPI', 'Groq API', 'LLM', 'Next.js', 'TypeScript', 'python-docx', 'Docker', 'Render',
-                'Vercel'
-            ],
+            short: 'An AI agent that turns a plain-language request into a finished Word document. It plans its own tasks, runs them in dependency order with retries and returns the task list, an execution log and a validated .docx file.',
+            tech: ['Python', 'FastAPI', 'Groq API', 'LLM', 'Next.js', 'TypeScript', 'python-docx', 'Pytest', 'Docker', 'Render', 'Vercel'],
             live: 'https://taskpilot-omanshu.vercel.app/',
-            code: 'https://github.com/Omanshu09/Taskpilot'
+            code: 'https://github.com/Omanshu09/Taskpilot',
+            overview: 'You describe what you need. TaskPilot breaks the request into a plan, checks that the plan makes sense, then runs each task with the right tool: analysis, calculator, writer or document builder. The end result is a real .docx you can open and edit.',
+            why: 'Most AI tools hand you text that you still have to format and stitch together. I wanted an agent that does the whole job and returns a finished file.',
+            how: 'A FastAPI backend calls the Groq API to produce a task plan. The plan is validated before anything runs. Tasks execute in dependency order and failed steps retry. python-docx assembles the final document. Rate limiting, execution logs and safe error handling are built in. The Next.js frontend shows progress and the Docker image runs the backend.',
+            challenges: 'LLM plans are not always valid, so validation had to catch bad dependencies before execution. Retries needed limits so a failing step could not loop forever. Keeping the formatting stable inside a .docx took a few rounds.',
+            objective: 'A dependable agent that turns a plain request into a document you can actually use.',
+            usage: 'Describe the document you want. Watch the task list and log as it works. Download the .docx when it finishes.'
         }, {
-            id: 5,
-            number: '05',
-            title: 'Second Brain — Visual Knowledge Graph for Ideas',
-            short: 'A visual knowledge graph that transforms rough ideas into an interactive map of concepts. Type a project idea, and AI extracts topics, links them, and lets you explore them on a custom SVG canvas with pan, zoom, and drag.',
-            tech: ['React', 'TypeScript', 'Vite', 'Groq API', 'Vercel Serverless', 'Custom SVG Canvas',
-                'localStorage'
-            ],
-            live: 'https://second-brain-omanshu.vercel.app/',
-            code: 'https://github.com/Omanshu09/SecondBrain'
-        }, {
-            id: 6,
-            number: '06',
             title: 'FORGE — Software Engineering Intelligence Platform',
-            short: 'A browser based engineering intelligence platform that ingests GitHub repositories, performs browser side static analysis using Web Workers and extracts languages, imports, exports, symbols, dependencies, entry points, complexity signals and module relationships. The resulting intelligence powers an interactive dependency graph, repository explorer, architecture analysis and Impact Simulator.',
-            tech: ['TypeScript', 'React', 'Vite', 'Web Workers', 'Vercel Serverless Functions',
-                'Static Code Analysis', 'Graph Visualization', 'LLM Integration', 'Structured AI/JSON',
-                'REST APIs', 'Git'
-            ],
+            short: 'A browser-based platform that ingests a GitHub repository and analyses it with Web Workers. It extracts imports, exports, symbols and dependencies, then shows them as a dependency graph, a repository explorer and an Impact Simulator.',
+            tech: ['TypeScript', 'React', 'Vite', 'Web Workers', 'Vercel Serverless Functions', 'Static Code Analysis', 'Graph Visualization', 'LLM Integration', 'Structured AI/JSON', 'REST APIs', 'Git'],
             live: 'https://forge-omanshu.vercel.app/',
-            code: 'https://github.com/Omanshu09/FORGE'
+            code: 'https://github.com/Omanshu09/FORGE',
+            overview: 'FORGE reads a public repository and builds a picture of how it fits together: languages, entry points, modules, complexity signals and the links between files. You explore that picture visually instead of opening folder after folder.',
+            why: 'Opening an unfamiliar codebase is slow. You hunt for the entry point and guess how files relate. I wanted a map that shows it in a few minutes.',
+            how: 'Serverless functions fetch the repository from GitHub. Web Workers run static analysis in the browser so the page stays responsive. The results feed an interactive dependency graph, a repository explorer and an Impact Simulator. An LLM layer returns structured JSON for architecture notes.',
+            challenges: 'Analysing large repositories without freezing the page needed workers and batching. Resolving imports across different languages and project layouts was inconsistent. Drawing a big graph so that it stays readable took real iteration.',
+            objective: 'Make a new codebase understandable before reading a single file.',
+            usage: 'Paste a public GitHub URL. Explore the graph and open files from the explorer. Use the Impact Simulator to see what a change would touch.'
         }, {
-            id: 7,
-            number: '07',
-            title: 'Mosaic — Personal Visual Workspace',
-            short: 'A free-form infinite canvas where you can drop notes, links, images, code snippets, color swatches, checklists and bookmarks — arranged spatially, panned and zoomed at will. Everything stays in your browser via localStorage.',
-            tech: ['React', 'TypeScript', 'Vite', 'Infinite Canvas', 'localStorage', 'Custom Geometry',
-                'Drag & Drop', 'Responsive Design'
-            ],
-            live: 'https://mosaic-ebon-pi.vercel.app/',
-            code: 'https://github.com/Omanshu09/Mosaic'
-        }, {
-            id: 8,
-            number: '08',
-            title: 'TabStash — Inbox Zero for Your Open Tabs',
-            short: 'A "save for later" app that lets you capture links, auto-tag them, organize into collections, mark read/unread, snooze, and search instantly — all in your browser with zero server dependencies.',
-            tech: ['React', 'TypeScript', 'Vite', 'localStorage', 'Fuzzy Search', 'Auto-tagging',
-                'CRUD Operations'
-            ],
-            live: 'https://tabstash-gamma.vercel.app/',
-            code: 'https://github.com/Omanshu09/tabstash'
-        }, {
-            id: 9,
-            number: '09',
-            title: '3D Developer Portfolio',
-            short: 'A browser-based developer portfolio built around an immersive 3D environment, combining a WebGL-rendered scene with responsive portfolio interfaces, project showcases, profile links, theme controls and ambient audio.',
-            tech: ['HTML', 'CSS', 'JavaScript', 'Three.js', 'WebGL', 'GLB', 'GLTF'],
-            live: 'https://omanshu-bhatt-portfolio.vercel.app/',
-            code: 'https://github.com/Omanshu09/Portfolio'
-        }, {
-            id: 10,
-            number: '10',
-            title: 'Omanshu Bhatt — Interactive Personal Website',
-            short: 'An interactive personal website combining a blog, Ask Me AI, an infinite running game, a globe, feedback tools, animated ring and spiral image layouts, portfolio access and a dynamic particle-driven visual background.',
-            tech: ['HTML', 'CSS', 'JavaScript'],
-            live: 'https://omanshu09.github.io/omanshu-repository/index.html',
-            code: 'https://github.com/Omanshu09/omanshu-repository'
-        }, {
-            id: 11,
-            number: '11',
-            title: 'Deepfake Image Integrity System',
-            short: 'A cross-platform AI-generated image detection system using an ensemble of Vision Transformer and EfficientNet-B0 models, packaged with a unified inference pipeline for practical image verification.',
-            tech: ['Python', 'PyTorch', 'ViT', 'EfficientNet-B0', 'FastAPI', 'Docker', 'Computer Vision'],
+            title: 'Evidence X — Document-Grounded RAG Workspace',
+            short: 'Upload several documents (PDF, DOC, TXT) and ask questions that pull answers from one or many of them. Every answer points to the exact source passage. Embedding and retrieval happen in the browser.',
+            tech: ['Python', 'FastAPI', 'React', 'RAG', 'Vector DB', 'LLM', 'Document Processing', 'PDF Parsing', 'In-browser Embedding'],
             live: null,
-            code: 'https://github.com/Omanshu09/Deepfake-image-integrity-system',
-            note: 'Fully functional codebase available for review. While not currently deployed, the implementation is complete and ready for production.'
+            code: 'https://github.com/Omanshu09/EvidenceX',
+            note: NOTE,
+            overview: 'Evidence X is a research workspace for your own files. You load documents, ask a question and get an answer with the passages that support it. It is built to be checked, not just read.',
+            why: 'Uploading a PDF to a chatbot gives you an answer with no proof. I wanted every claim tied to the exact place it came from.',
+            how: 'Documents are parsed and embedded in the browser, and retrieval runs there too. Only the final answer synthesis goes through a server-side proxy, so no key is exposed. The backend is FastAPI and the interface is React.',
+            challenges: 'PDF parsing is unreliable, and chunking text so that passages stay meaningful took tuning. Running embeddings in the browser is heavy on weaker devices.',
+            objective: 'A grounded research tool where the source is always visible.',
+            usage: 'Add your documents. Ask a question that spans one or several of them. Open the cited passages to confirm the answer.'
         }, {
-            id: 12,
-            number: '12',
             title: 'AI Codebase Intelligence Platform',
-            short: 'A semantic search platform for codebases using RAG and vector embeddings to help developers navigate unfamiliar repositories through natural-language questions and context-aware code retrieval.',
+            short: 'A semantic search platform for codebases. It uses RAG and vector embeddings so developers can ask natural-language questions about an unfamiliar repository and get context-aware code back.',
             tech: ['Python', 'FastAPI', 'React', 'RAG', 'Vector DB', 'Docker', 'Semantic Search'],
             live: null,
             code: 'https://github.com/Omanshu09/AI-codebase-intlligence',
-            note: 'Fully functional codebase available for review. While not currently deployed, the implementation is complete and ready for production.'
+            note: NOTE,
+            overview: 'Instead of grepping for keywords, you ask questions like where authentication happens. The platform finds the relevant code by meaning and returns it with surrounding context.',
+            why: 'Keyword search fails when you do not know the name of what you are looking for. New joiners hit that wall on day one.',
+            how: 'Code is split into chunks and embedded into a vector database. A query is embedded the same way and matched by similarity. The retrieved chunks feed a RAG step for the answer. FastAPI serves it, React shows it and Docker packages it.',
+            challenges: 'Chunking code is harder than chunking prose. Splitting in the wrong place separates a function from its meaning. Ranking results so that the useful file comes first also took tuning.',
+            objective: 'Cut the time it takes to find your way around a new repository.',
+            usage: 'Index a repository. Ask a plain-English question. Read the returned snippets with their file paths.'
         }, {
-            id: 13,
-            number: '13',
+            title: 'Deepfake Image Integrity System',
+            short: 'A cross-platform detector for AI-generated images. It combines a Vision Transformer with EfficientNet-B0 in an ensemble and wraps both in one inference pipeline for practical image verification.',
+            tech: ['Python', 'PyTorch', 'ViT', 'EfficientNet-B0', 'FastAPI', 'Docker', 'Computer Vision'],
+            live: null,
+            code: 'https://github.com/Omanshu09/Deepfake-image-integrity-system',
+            note: NOTE,
+            overview: 'You give the system an image and it estimates whether the image is real or generated. Two different models vote, which makes the result steadier than either one alone.',
+            why: 'Generated images are getting hard to spot by eye, and people share them as fact. I wanted a tool that gives a second opinion.',
+            how: 'A Vision Transformer and EfficientNet-B0 each score the image. The ensemble merges those scores inside a single inference pipeline. FastAPI exposes it and Docker keeps it portable.',
+            challenges: 'The two models are strong in different situations, so combining them fairly took experiments. Keeping preprocessing identical across platforms mattered as well.',
+            objective: 'A practical check that anyone can run on a suspicious image.',
+            usage: 'Send an image to the API or the interface. Read the verdict and its confidence.'
+        }, {
+            title: 'Second Brain — Visual Knowledge Graph for Ideas',
+            short: 'Type a rough project idea and AI pulls out the topics, links them and lays them out as an interactive map. You can pan, zoom and drag nodes on a custom SVG canvas.',
+            tech: ['React', 'TypeScript', 'Vite', 'Groq API', 'Vercel Serverless', 'Custom SVG Canvas', 'localStorage'],
+            live: 'https://second-brain-omanshu.vercel.app/',
+            code: 'https://github.com/Omanshu09/SecondBrain',
+            overview: 'Second Brain turns a paragraph of loose thoughts into a graph of connected concepts. Seeing the structure makes gaps and next steps easier to spot.',
+            why: 'My ideas start as messy notes. A map shows how the pieces relate in a way that a list never does.',
+            how: 'A serverless function calls the Groq API and returns topics and links as JSON. The graph renders on a hand-built SVG canvas with pan, zoom and drag. Everything saves in localStorage.',
+            challenges: 'Building the canvas without a graph library meant handling transforms and hit testing myself. Getting the model to return clean, consistent JSON took prompt work.',
+            objective: 'Turn a vague idea into something you can see and reason about.',
+            usage: 'Write your idea and generate the map. Drag nodes to reorganise. Come back later since your graph is saved in the browser.'
+        }, {
+            title: 'Mosaic — Personal Visual Workspace',
+            short: 'A free-form infinite canvas for notes, links, images, code snippets, colour swatches, checklists and bookmarks. Arrange them spatially and pan or zoom at will. Everything stays in your browser.',
+            tech: ['React', 'TypeScript', 'Vite', 'Infinite Canvas', 'localStorage', 'Custom Geometry', 'Drag & Drop', 'Responsive Design'],
+            live: 'https://mosaic-ebon-pi.vercel.app/',
+            code: 'https://github.com/Omanshu09/Mosaic',
+            overview: 'Mosaic is a board with no edges. You drop in different kinds of items and place them wherever they make sense to you.',
+            why: 'Folders and lists force one structure on everything. I wanted to organise by position the way a desk works.',
+            how: 'A custom canvas handles panning, zooming and dragging with its own coordinate maths. Each item type is its own component. State persists in localStorage.',
+            challenges: 'Keeping drag and zoom accurate at every scale was fiddly. Making it usable on touch screens needed extra care.',
+            objective: 'A calm and flexible space for collecting scattered material.',
+            usage: 'Add an item from the toolbar. Drag it into place. Pan and zoom to move around the board.'
+        }, {
+            title: 'TabStash — Inbox Zero for Your Open Tabs',
+            short: 'A save-for-later app. Capture links, let them auto-tag, sort them into collections, mark them read or unread, snooze them and search instantly. All of it runs in the browser with no server.',
+            tech: ['React', 'TypeScript', 'Vite', 'localStorage', 'Fuzzy Search', 'Auto-tagging', 'CRUD Operations'],
+            live: 'https://tabstash-gamma.vercel.app/',
+            code: 'https://github.com/Omanshu09/tabstash',
+            overview: 'TabStash gives your open tabs somewhere to go. Save a link, find it later by typing a few letters, and clear the pile as you read.',
+            why: 'I keep dozens of tabs open out of fear of losing them. This lets me close them without guilt.',
+            how: 'Links are stored in localStorage with generated tags. Fuzzy search handles typos. Collections, read state and snooze timers sit on top of a simple data model.',
+            challenges: 'Auto-tagging had to be useful without a backend. Snooze needed careful date handling so links resurface at the right time.',
+            objective: 'Keep reading lists under control with the least possible friction.',
+            usage: 'Paste a link to save it. Search or filter by tag. Snooze what you are not ready for.'
+        }, {
+            title: '3D Developer Portfolio',
+            short: 'The site you are looking at. A WebGL scene built around a 3D model, with responsive project panels, profile links, day and night themes and ambient audio.',
+            tech: ['HTML', 'CSS', 'JavaScript', 'Three.js', 'WebGL', 'GLB', 'GLTF'],
+            live: 'https://omanshu-bhatt-portfolio.vercel.app/',
+            code: 'https://github.com/Omanshu09/Portfolio',
+            overview: 'A portfolio that works as a small interactive scene. A GLB model sits in the middle, the interface floats around it, and everything adjusts from desktop down to a phone.',
+            why: 'A list of links does not say much about how I work. I wanted the site itself to be a piece of work.',
+            how: 'Three.js renders a Draco-compressed GLB model with controls to rotate it. Plain HTML, CSS and JavaScript handle the panels and themes in a single file.',
+            challenges: 'Keeping the model framed on every screen size took tuning. Loading a heavy model needed a progress screen so the page never feels stuck.',
+            objective: 'Show my work in a way that is memorable and still fast to scan.',
+            usage: 'Use the top bar to open each section. Rotate the model with the arrow controls. Switch between day and night.'
+        }, {
+            title: 'Omanshu Bhatt — Interactive Personal Website',
+            short: 'A personal site with a blog, an Ask Me AI, an infinite running game, a globe, feedback tools, animated image layouts and a particle-driven background.',
+            tech: ['HTML', 'CSS', 'JavaScript'],
+            live: 'https://omanshu09.github.io/omanshu-repository/index.html',
+            code: 'https://github.com/Omanshu09/omanshu-repository',
+            overview: 'A playful companion to this portfolio. It collects the smaller things I enjoy building into one place.',
+            why: 'Not everything I make fits a project card. This site gives the side experiments a home.',
+            how: 'Built with plain HTML, CSS and JavaScript. Canvas drives the particles and the game. The ring and spiral layouts use CSS transforms.',
+            challenges: 'Running several animated pieces on one page without slowing it down meant keeping each one lean.',
+            objective: 'A creative space that shows range beyond the serious projects.',
+            usage: 'Open the link and explore. Try the game and ask the AI something.'
+        }, {
             title: 'Browser-native-computing',
-            short: 'An experimental browser-native computing environment designed to bring desktop-like applications and local computing workflows into the browser, with a functional UI foundation and basic file/notes interaction.',
+            short: 'An experimental desktop-style environment that runs in the browser. It has a working UI foundation with basic file and notes interaction.',
             tech: ['JavaScript', 'HTML', 'CSS', 'localStorage', 'Virtual Desktop', 'File System'],
             live: null,
             code: 'https://github.com/Omanshu09/Browser-native-computing',
-            note: 'Fully functional codebase available for review. While not currently deployed, the implementation is complete and ready for production.'
-        }, {
-            id: 14,
-            number: '14',
-            title: 'Evidence X — Document-Grounded RAG Workspace',
-            short: 'Upload multiple documents (PDF, DOC, TXT) and ask questions that pull answers from one or many of them. Every answer finds the exact source. 100% in-browser for embedding plus retrieval, with only the final answer synthesis going through a secure server-side proxy. Not a chatbot, a documented grounded research workspace.',
-            tech: ['Python', 'FastAPI', 'React', 'RAG', 'Vector DB', 'LLM', 'Document Processing', 'PDF Parsing',
-                'In-browser Embedding'
-            ],
-            live: null,
-            code: 'https://github.com/Omanshu09/EvidenceX',
-            note: 'Fully functional codebase available for review. While not currently deployed, the implementation is complete and ready for production.'
+            note: NOTE,
+            overview: 'An early look at how much of a desktop workflow can live inside a tab. Windows, files and notes all behave like their native versions.',
+            why: 'I wanted to test how far plain browser APIs can go before a native app becomes necessary.',
+            how: 'A virtual desktop layer manages windows. A small file system model on top of localStorage stores files and notes.',
+            challenges: 'Window management such as focus, stacking and dragging needed more logic than expected. localStorage limits shaped how files are stored.',
+            objective: 'Explore browser-native computing as a foundation for larger apps.',
+            usage: 'Open the project and create a note. Save it to the virtual file system and reopen it.'
         }];
 
-       
+        const skillGroups = [
+            ['Languages', [['fab fa-python', 'Python'], ['fas fa-code', 'C'], ['fab fa-java', 'Java'], ['fab fa-js', 'JavaScript'], ['fas fa-code', 'TypeScript'], ['fas fa-database', 'SQL']]],
+            ['Web & Frameworks', [['fab fa-react', 'React'], ['fas fa-code', 'Next.js'], ['fab fa-node-js', 'Express.js'], ['fas fa-bolt', 'FastAPI'], ['fab fa-node-js', 'Node.js'], ['fas fa-globe', 'REST APIs'], ['fab fa-html5', 'HTML5'], ['fab fa-css3-alt', 'CSS3']]],
+            ['Data & Databases', [['fas fa-search', 'Elasticsearch'], ['fas fa-database', 'MySQL'], ['fas fa-database', 'PostgreSQL'], ['fas fa-database', 'MongoDB']]],
+            ['AI / ML', [['fas fa-fire', 'PyTorch'], ['fas fa-link', 'LangChain'], ['fas fa-robot', 'Generative AI'], ['fas fa-robot', 'AI Agents'], ['fas fa-book', 'RAG'], ['fas fa-brain', 'LLMs'], ['fas fa-cube', 'Embeddings'], ['fas fa-search', 'Semantic Search'], ['fas fa-database', 'Vector Databases']]],
+            ['DevOps & Systems', [['fab fa-docker', 'Docker'], ['fas fa-ship', 'Kubernetes'], ['fas fa-envelope', 'Apache Kafka'], ['fab fa-git-alt', 'Git'], ['fas fa-sync', 'CI/CD'], ['fas fa-cogs', 'Jenkins'], ['fab fa-github', 'GitHub Actions']]],
+            ['Distributed & Realtime Systems', [['fas fa-pen', 'Yjs'], ['fas fa-code-branch', 'CRDTs'], ['fas fa-signal', 'Ably'], ['fas fa-database', 'IndexedDB'], ['fas fa-video', 'WebRTC'], ['fas fa-sync', 'Distributed State Synchronization']]],
+            ['Testing & QA', [['fas fa-vial', 'Unit Testing'], ['fas fa-plug', 'API Testing'], ['fas fa-paper-plane', 'Postman'], ['fas fa-check-double', 'Pytest'], ['fas fa-check-double', 'Jest'], ['fas fa-list-check', 'SDLC'], ['fas fa-list-check', 'STLC']]],
+            ['Core CS', [['fas fa-code', 'Data Structures & Algorithms'], ['fas fa-desktop', 'Operating Systems'], ['fas fa-database', 'Database Management Systems'], ['fas fa-puzzle-piece', 'Object-Oriented Programming']]]
+        ];
+
+        const certificates = [
+            ['fas fa-certificate', 'Agentic AI Certified Foundations Associate', 'fas fa-building', 'Oracle'],
+            ['fas fa-university', 'AI, Justice and Rule of Law', 'fas fa-graduation-cap', 'University of Oxford'],
+            ['fas fa-briefcase', 'Career Edge — Young Professional', 'fas fa-building', 'TATA / TCS iON'],
+            ['fas fa-shield-alt', 'Cybersecurity Analyst Job Simulation', 'fas fa-building', 'TATA'],
+            ['fas fa-shield-halved', 'Cyber Job Simulation', 'fas fa-building', 'Deloitte'],
+            ['fas fa-robot', 'GenAI Job Simulation', 'fas fa-building', 'BCGX'],
+            ['fas fa-satellite', 'Hyperspectral Data for Land and Coastal Systems', 'fas fa-rocket', 'NASA'],
+            ['fas fa-chart-bar', 'Introduction to Data Science', 'fas fa-building', 'Cisco'],
+            ['fas fa-code', 'Software Engineering Job Simulation', 'fas fa-building', 'Commonwealth Bank'],
+            ['fas fa-laptop-code', 'Web Development Bootcamp', 'fas fa-graduation-cap', 'Udemy']
+        ];
+
         const techIconMap = {
-            'Web Search': 'fa-search',
-            'Information Retrieval': 'fa-find',
-            'Evidence Extraction': 'fa-file-alt',
-            'RAG': 'fa-book',
-            'LLM': 'fa-robot',
-            'FastAPI': 'fa-bolt',
-            'React': 'fa-react',
-            'Docker': 'fa-docker',
-            'TypeScript': 'fa-typescript',
-            'Vite': 'fa-bolt',
-            'Node.js': 'fa-node-js',
-            'MySQL': 'fa-database',
-            'CRDT': 'fa-code-branch',
-            'IndexedDB': 'fa-database',
-            'E2B': 'fa-code',
-            'Groq API': 'fa-microchip',
-            'Vercel Serverless': 'fa-cloud',
-            'Vercel Serverless Functions': 'fa-cloud',
-            'Custom SVG Canvas': 'fa-paint-brush',
-            'localStorage': 'fa-database',
-            'Infinite Canvas': 'fa-expand',
-            'Custom Geometry': 'fa-cube',
-            'Drag & Drop': 'fa-arrows-alt',
-            'Responsive Design': 'fa-mobile-alt',
-            'Fuzzy Search': 'fa-search',
-            'Auto-tagging': 'fa-tags',
-            'CRUD Operations': 'fa-edit',
-            'HTML': 'fa-html5',
-            'CSS': 'fa-css3-alt',
-            'JavaScript': 'fa-js',
-            'Three.js': 'fa-cube',
-            'WebGL': 'fa-globe',
-            'GLB': 'fa-cube',
-            'GLTF': 'fa-cube',
-            'Python': 'fa-python',
-            'PyTorch': 'fa-fire',
-            'ViT': 'fa-eye',
-            'EfficientNet-B0': 'fa-eye',
-            'Computer Vision': 'fa-eye',
-            'Vector DB': 'fa-database',
-            'Semantic Search': 'fa-search',
-            'Virtual Desktop': 'fa-desktop',
-            'File System': 'fa-folder',
-            'Document Processing': 'fa-file-alt',
-            'PDF Parsing': 'fa-file-pdf',
-            'In-browser Embedding': 'fa-cube',
-            'Web Workers': 'fa-cogs',
-            'Static Code Analysis': 'fa-code',
-            'Graph Visualization': 'fa-project-diagram',
-            'LLM Integration': 'fa-robot',
-            'Structured AI/JSON': 'fa-code',
-            'REST APIs': 'fa-plug',
-            'Git': 'fa-git-alt',
-            'WebRTC': 'fa-video',
-            'Whisper STT': 'fa-microphone',
-            'NLLB-200': 'fa-language',
-            'WebGPU': 'fa-microchip',
-            'Web Speech API': 'fa-volume-high',
-            'Vercel': 'fa-cloud',
-            'python-docx': 'fa-file-word',
-            'Render': 'fa-cloud'
+            'Web Search': 'fas fa-search', 'Information Retrieval': 'fas fa-search', 'Evidence Extraction': 'fas fa-file-alt',
+            'RAG': 'fas fa-book', 'LLM': 'fas fa-robot', 'FastAPI': 'fas fa-bolt', 'React': 'fab fa-react', 'Docker': 'fab fa-docker',
+            'TypeScript': 'fas fa-code', 'Vite': 'fas fa-bolt', 'Node.js': 'fab fa-node-js', 'Express': 'fab fa-node-js',
+            'PostgreSQL': 'fas fa-database', 'Neon': 'fas fa-database', 'CRDT': 'fas fa-code-branch', 'Yjs': 'fas fa-pen',
+            'Ably': 'fas fa-signal', 'IndexedDB': 'fas fa-database', 'E2B': 'fas fa-code', 'Groq API': 'fas fa-microchip',
+            'Vercel Serverless': 'fas fa-cloud', 'Vercel Serverless Functions': 'fas fa-cloud', 'Custom SVG Canvas': 'fas fa-paint-brush',
+            'localStorage': 'fas fa-database', 'Infinite Canvas': 'fas fa-expand', 'Custom Geometry': 'fas fa-cube',
+            'Drag & Drop': 'fas fa-arrows-alt', 'Responsive Design': 'fas fa-mobile-alt', 'Fuzzy Search': 'fas fa-search',
+            'Auto-tagging': 'fas fa-tags', 'CRUD Operations': 'fas fa-edit', 'HTML': 'fab fa-html5', 'CSS': 'fab fa-css3-alt',
+            'JavaScript': 'fab fa-js', 'Three.js': 'fas fa-cube', 'WebGL': 'fas fa-globe', 'GLB': 'fas fa-cube', 'GLTF': 'fas fa-cube',
+            'Python': 'fab fa-python', 'PyTorch': 'fas fa-fire', 'ViT': 'fas fa-eye', 'EfficientNet-B0': 'fas fa-eye',
+            'Computer Vision': 'fas fa-eye', 'Vector DB': 'fas fa-database', 'Semantic Search': 'fas fa-search',
+            'Virtual Desktop': 'fas fa-desktop', 'File System': 'fas fa-folder', 'Document Processing': 'fas fa-file-alt',
+            'PDF Parsing': 'fas fa-file-pdf', 'In-browser Embedding': 'fas fa-cube', 'Web Workers': 'fas fa-cogs',
+            'Static Code Analysis': 'fas fa-code', 'Graph Visualization': 'fas fa-project-diagram', 'LLM Integration': 'fas fa-robot',
+            'Structured AI/JSON': 'fas fa-code', 'REST APIs': 'fas fa-plug', 'Git': 'fab fa-git-alt', 'WebRTC': 'fas fa-video',
+            'Whisper STT': 'fas fa-microphone', 'NLLB-200': 'fas fa-language', 'WebGPU': 'fas fa-microchip',
+            'Web Speech API': 'fas fa-volume-high', 'Vercel': 'fas fa-cloud', 'Render': 'fas fa-cloud', 'python-docx': 'fas fa-file-word',
+            'Next.js': 'fas fa-code', 'JWT': 'fas fa-key', 'Zod': 'fas fa-shield-halved', 'Prisma': 'fas fa-database',
+            'Vitest': 'fas fa-vial', 'Supertest': 'fas fa-vial', 'Pytest': 'fas fa-vial', 'BM25': 'fas fa-sort-amount-down',
+            'Ultralytics YOLO': 'fas fa-eye', 'OpenCV': 'fas fa-eye', 'NumPy': 'fas fa-calculator', 'Pillow': 'fas fa-image',
+            'Tailwind CSS': 'fab fa-css3-alt'
         };
 
         function getTechIcon(tech) {
-            const key = techIconMap[tech] || 'fa-code';
-            return `<i class="fas ${key}"></i>`;
+            return '<i class="' + (techIconMap[tech] || 'fas fa-code') + '"></i>';
         }
 
-     
+        function linkButtons(p) {
+            let html = '';
+            if (p.live) html += '<a class="project-link" href="' + p.live + '" target="_blank" rel="noopener noreferrer">View Live →</a>';
+            if (p.code) html += '<a class="project-code" href="' + p.code + '" target="_blank" rel="noopener noreferrer">View Code →</a>';
+            return html;
+        }
+
+        function techTags(p) {
+            return p.tech.map(function(t) { return '<span class="tech">' + getTechIcon(t) + ' ' + t + '</span>'; }).join('');
+        }
+
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
         function renderProjects() {
             const container = document.getElementById('project-list-container');
             if (!container) return;
             container.innerHTML = '';
-            projects.forEach(function(p) {
+            projects.forEach(function(p, i) {
                 const card = document.createElement('div');
                 card.className = 'project-card';
-
-                let actionsHtml = '';
-                if (p.live) {
-                    actionsHtml +=
-                        `<a class="project-link" href="${p.live}" target="_blank" rel="noopener noreferrer">View Live →</a>`;
-                }
-                if (p.code) {
-                    actionsHtml +=
-                        `<a class="project-code" href="${p.code}" target="_blank" rel="noopener noreferrer">View Code →</a>`;
-                }
-
-                let noteHtml = '';
-                if (p.note) {
-                    noteHtml = `<div class="project-note">${p.note}</div>`;
-                }
-
-                const techHtml = p.tech.map(t =>
-                    `<span class="tech">${getTechIcon(t)} ${t}</span>`
-                ).join('');
-
-                card.innerHTML = `
-                        <div class="project-number">PROJECT ${p.number}</div>
-                        <div class="project-title">${p.title}</div>
-                        <div class="project-description">${p.short}</div>
-                        <div class="tech-list">${techHtml}</div>
-                        <div class="project-actions">
-                            <div class="action-group">${actionsHtml}</div>
-                        </div>
-                        ${noteHtml}
-                    `;
+                card.tabIndex = 0;
+                card.setAttribute('role', 'button');
+                card.setAttribute('aria-label', 'Open details for ' + p.title);
+                card.innerHTML =
+                    '<div class="project-number">PROJECT ' + pad(i + 1) + '</div>' +
+                    '<div class="project-title">' + p.title + '</div>' +
+                    '<div class="project-description">' + p.short + '</div>' +
+                    '<div class="tech-list">' + techTags(p) + '</div>' +
+                    '<div class="project-actions"><div class="action-group">' + linkButtons(p) + '</div>' +
+                    '<span class="project-more">Read the full story ›</span></div>' +
+                    (p.note ? '<div class="project-note">' + p.note + '</div>' : '');
+                card.addEventListener('click', function(e) {
+                    if (e.target.closest('a')) return;
+                    openDetail(i);
+                });
+                card.addEventListener('keydown', function(e) {
+                    if (e.target !== card) return;
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(i); }
+                });
                 container.appendChild(card);
             });
         }
 
-       
+        const detailSections = [
+            ['Overview', 'overview'], ['Why I built it', 'why'], ['How it works', 'how'],
+            ['Challenges', 'challenges'], ['Objective', 'objective'], ['How to use it', 'usage']
+        ];
+
+        let lastCard = null;
+
+        function openDetail(i) {
+            const p = projects[i];
+            lastCard = document.querySelectorAll('.project-card')[i] || null;
+            let html = '<div class="modal-kicker">Project ' + pad(i + 1) + '</div><h2 id="detail-title">' + p.title + '</h2>' +
+                '<div class="tech-list">' + techTags(p) + '</div>';
+            detailSections.forEach(function(s) {
+                html += '<div class="detail-section"><h3>' + s[0] + '</h3><p>' + p[s[1]] + '</p></div>';
+            });
+            html += '<div class="detail-footer"><div class="detail-section" style="margin-top:0"><h3>See it for yourself</h3></div>' +
+                '<div class="project-actions"><div class="action-group">' + linkButtons(p) + '</div></div>' +
+                (p.note ? '<div class="project-note">' + p.note + '</div>' : '') + '</div>';
+            document.getElementById('detail-body').innerHTML = html;
+            const layer = document.getElementById('detail-layer');
+            layer.classList.add('active');
+            document.getElementById('detail-modal').scrollTop = 0;
+            layer.querySelector('.modal-close').focus();
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-layer').classList.remove('active');
+            if (lastCard) lastCard.focus({ preventScroll: true });
+        }
+
+        function renderSkills() {
+            document.getElementById('skills-container').innerHTML = skillGroups.map(function(g) {
+                return '<div class="skill-group"><div class="skill-group-title">' + g[0] + '</div><div class="skill-list">' +
+                    g[1].map(function(s) { return '<span class="skill"><i class="' + s[0] + '"></i>' + s[1] + '</span>'; }).join('') +
+                    '</div></div>';
+            }).join('');
+        }
+
+        function renderCertificates() {
+            document.getElementById('certificate-container').innerHTML = certificates.map(function(c) {
+                return '<div class="certificate"><div class="certificate-icon"><i class="' + c[0] + '"></i></div>' +
+                    '<div class="certificate-info"><strong>' + c[1] + '</strong><span><i class="' + c[2] + '"></i>' + c[3] + '</span></div></div>';
+            }).join('');
+        }
+
         function openModal(section) {
             const layer = document.getElementById('modal-layer');
-            const contents = document.querySelectorAll('.modal-content');
-            contents.forEach(function(content) {
-                content.style.display = 'none';
-            });
+            document.querySelectorAll('.modal-content').forEach(function(content) { content.style.display = 'none'; });
             const selected = document.getElementById('modal-' + section);
             if (!selected) return;
             selected.style.display = 'block';
             layer.classList.add('active');
+            layer.querySelector('.modal').scrollTop = 0;
             closeContact();
-            if (section === 'projects') {
-                renderProjects();
-            }
         }
 
         function closeModal() {
@@ -1728,35 +951,29 @@
         document.getElementById('modal-layer').addEventListener('click', function(event) {
             if (event.target === this) closeModal();
         });
+        document.getElementById('detail-layer').addEventListener('click', function(event) {
+            if (event.target === this) closeDetail();
+        });
 
-       
         function toggleContact(event) {
             event.stopPropagation();
-            const popover = document.getElementById('contact-popover');
-            popover.classList.toggle('active');
+            document.getElementById('contact-popover').classList.toggle('active');
         }
 
         function closeContact() {
-            const popover = document.getElementById('contact-popover');
-            popover.classList.remove('active');
+            document.getElementById('contact-popover').classList.remove('active');
         }
 
-        document.getElementById('contact-popover').addEventListener('click', function(event) {
-            event.stopPropagation();
-        });
-        document.addEventListener('click', function() {
+        document.getElementById('contact-popover').addEventListener('click', function(event) { event.stopPropagation(); });
+        document.addEventListener('click', function() { closeContact(); });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape') return;
+            if (document.getElementById('detail-layer').classList.contains('active')) { closeDetail(); return; }
+            closeModal();
             closeContact();
         });
 
-    
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                closeModal();
-                closeContact();
-            }
-        });
-
-       
         function setTheme(theme) {
             const label = document.getElementById('theme-label');
             if (theme === 'night') {
@@ -1771,7 +988,6 @@
         window._setTheme3D = function(theme) {};
         setTheme('day');
 
-      
         const music = document.getElementById('background-music');
         const musicButton = document.getElementById('music-button');
         const musicLabel = document.getElementById('music-label');
@@ -1794,9 +1010,7 @@
                 .then(function() { setMusicPlayingUI(); })
                 .catch(function() {
                     const startMusic = function() {
-                        music.play()
-                            .then(function() { setMusicPlayingUI(); })
-                            .catch(function() {});
+                        music.play().then(function() { setMusicPlayingUI(); }).catch(function() {});
                     };
                     document.addEventListener('click', startMusic, { once: true });
                     document.addEventListener('keydown', startMusic, { once: true });
@@ -1807,24 +1021,19 @@
         function toggleMusic() {
             if (!music) return;
             if (music.paused) {
-                music.play()
-                    .then(function() { setMusicPlayingUI(); })
-                    .catch(function(error) { console.log(error); });
+                music.play().then(function() { setMusicPlayingUI(); }).catch(function(error) { console.log(error); });
             } else {
                 music.pause();
                 setMusicStoppedUI();
             }
         }
 
-        if (music) {
-            music.addEventListener('ended', function() {
-                setMusicStoppedUI();
-            });
-        }
+        if (music) music.addEventListener('ended', function() { setMusicStoppedUI(); });
 
-      
         document.addEventListener('DOMContentLoaded', function() {
             renderProjects();
+            renderSkills();
+            renderCertificates();
         });
     </script>
 
